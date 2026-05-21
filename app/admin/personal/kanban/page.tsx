@@ -1,0 +1,301 @@
+"use client"
+
+import { useState, useEffect } from "react"
+import Link from "next/link"
+import {
+  Plus, X, ChevronLeft, Kanban, Clock, ChevronRight
+} from "lucide-react"
+
+interface Task {
+  _id: string
+  title: string
+  description: string
+  status: "todo" | "doing" | "done"
+  priority: "low" | "normal" | "high"
+  dueDate: string | null
+}
+
+const PRIORITY_MAP = {
+  high:   { label: "Яаралтай", bg: "bg-rose-500/10 text-rose-500" },
+  normal: { label: "Дунд",     bg: "bg-amber-500/10 text-amber-500" },
+  low:    { label: "Бага",     bg: "bg-slate-200/80 text-slate-400" },
+}
+
+const COLUMNS: { key: Task["status"]; label: string; color: string; headerBg: string; dot: string }[] = [
+  { key: "todo",  label: "Хийх",       color: "text-slate-600",   headerBg: "bg-slate-100",   dot: "bg-slate-400" },
+  { key: "doing", label: "Хийж байна", color: "text-indigo-600",  headerBg: "bg-indigo-50",   dot: "bg-indigo-500" },
+  { key: "done",  label: "Дууссан",    color: "text-emerald-600", headerBg: "bg-emerald-50",  dot: "bg-emerald-500" },
+]
+
+const NEXT_STATUS: Record<Task["status"], Task["status"] | null> = {
+  todo: "doing", doing: "done", done: null
+}
+const PREV_STATUS: Record<Task["status"], Task["status"] | null> = {
+  todo: null, doing: "todo", done: "doing"
+}
+
+export default function KanbanPage() {
+  const [tasks, setTasks] = useState<Task[]>([])
+  const [loading, setLoading] = useState(true)
+  const [showForm, setShowForm] = useState(false)
+  const [form, setForm] = useState({ title: "", description: "", priority: "normal", dueDate: "" })
+  const [saving, setSaving] = useState(false)
+
+  const fetchTasks = async () => {
+    setLoading(true)
+    const r = await fetch("/api/admin/personal/tasks", { credentials: "include" })
+    const d = await r.json()
+    setTasks(d.tasks || [])
+    setLoading(false)
+  }
+
+  useEffect(() => { fetchTasks() }, [])
+
+  const handleSave = async () => {
+    if (!form.title) return
+    setSaving(true)
+    await fetch("/api/admin/personal/tasks", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      credentials: "include",
+      body: JSON.stringify({ ...form, status: "todo" }),
+    })
+    setSaving(false)
+    setShowForm(false)
+    setForm({ title: "", description: "", priority: "normal", dueDate: "" })
+    fetchTasks()
+  }
+
+  const handleMove = async (id: string, status: Task["status"]) => {
+    await fetch("/api/admin/personal/tasks", {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      credentials: "include",
+      body: JSON.stringify({ id, status }),
+    })
+    fetchTasks()
+  }
+
+  const handleDelete = async (id: string) => {
+    await fetch("/api/admin/personal/tasks", {
+      method: "DELETE",
+      headers: { "Content-Type": "application/json" },
+      credentials: "include",
+      body: JSON.stringify({ id }),
+    })
+    fetchTasks()
+  }
+
+  const isOverdue = (dueDate: string | null) => {
+    if (!dueDate) return false
+    return new Date(dueDate) < new Date()
+  }
+
+  return (
+    <div className="min-h-screen bg-gray-50">
+      {/* Hero */}
+      <div className="bg-gradient-to-br from-[#1a1f36] via-[#23294a] to-[#1e2d4a] px-6 pt-10 pb-16">
+        <div className="max-w-6xl mx-auto">
+          <Link href="/admin/personal" className="inline-flex items-center gap-1.5 text-slate-400 hover:text-white text-sm mb-6 transition-colors">
+            <ChevronLeft className="h-4 w-4" /> Хувийн орон зай
+          </Link>
+
+          <div className="flex items-center justify-between">
+            <div>
+              <div className="flex items-center gap-2 mb-1">
+                <Kanban className="h-5 w-5 text-emerald-300" />
+                <span className="text-emerald-300 text-sm font-medium">Төлөвлөгөө</span>
+              </div>
+              <h1 className="text-2xl font-bold text-white">Kanban Board</h1>
+            </div>
+            <button
+              onClick={() => setShowForm(true)}
+              className="flex items-center gap-2 bg-white/10 hover:bg-white/20 text-white px-4 py-2.5 rounded-2xl text-sm font-medium transition-colors backdrop-blur-sm border border-white/10"
+            >
+              <Plus className="h-4 w-4" /> Ажил нэмэх
+            </button>
+          </div>
+
+          {/* Stats */}
+          <div className="flex gap-4 mt-5">
+            {COLUMNS.map(col => {
+              const count = tasks.filter(t => t.status === col.key).length
+              return (
+                <div key={col.key} className="flex items-center gap-2 bg-white/5 px-3 py-1.5 rounded-xl border border-white/10">
+                  <div className={`w-2 h-2 rounded-full ${col.dot}`} />
+                  <span className="text-white/60 text-xs">{col.label}</span>
+                  <span className="text-white text-xs font-semibold">{count}</span>
+                </div>
+              )
+            })}
+          </div>
+        </div>
+      </div>
+
+      {/* Board */}
+      <div className="max-w-6xl mx-auto px-6 -mt-4 pb-12">
+        {loading ? (
+          <div className="flex items-center justify-center h-48 text-gray-400 text-sm">Ачааллаж байна...</div>
+        ) : (
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            {COLUMNS.map(col => {
+              const colTasks = tasks.filter(t => t.status === col.key)
+              return (
+                <div key={col.key} className="flex flex-col gap-3">
+                  {/* Column header */}
+                  <div className={`${col.headerBg} rounded-2xl px-4 py-3 flex items-center justify-between`}>
+                    <div className="flex items-center gap-2">
+                      <div className={`w-2 h-2 rounded-full ${col.dot}`} />
+                      <span className={`text-sm font-semibold ${col.color}`}>{col.label}</span>
+                    </div>
+                    <span className={`text-xs font-medium px-2 py-0.5 rounded-full bg-white/80 ${col.color}`}>
+                      {colTasks.length}
+                    </span>
+                  </div>
+
+                  {/* Task cards */}
+                  {colTasks.map(task => {
+                    const pm = PRIORITY_MAP[task.priority]
+                    const overdue = isOverdue(task.dueDate)
+                    const prev = PREV_STATUS[task.status]
+                    const next = NEXT_STATUS[task.status]
+                    return (
+                      <div key={task._id} className="group bg-white rounded-2xl p-4 shadow-sm border border-gray-100 hover:shadow-md transition-all">
+                        {/* Priority + Delete */}
+                        <div className="flex items-start justify-between mb-2">
+                          <span className={`text-[10px] font-semibold px-2 py-0.5 rounded-full ${pm.bg}`}>
+                            {pm.label}
+                          </span>
+                          <button
+                            onClick={() => handleDelete(task._id)}
+                            className="opacity-0 group-hover:opacity-100 transition-opacity text-gray-300 hover:text-rose-400 -mt-0.5"
+                          >
+                            <X className="h-3.5 w-3.5" />
+                          </button>
+                        </div>
+
+                        <p className="text-sm font-semibold text-gray-800 mb-1 leading-snug">{task.title}</p>
+                        {task.description && (
+                          <p className="text-xs text-gray-400 leading-relaxed mb-2">{task.description}</p>
+                        )}
+
+                        {/* Due date */}
+                        {task.dueDate && (
+                          <div className={`flex items-center gap-1 text-xs mb-3 ${overdue ? "text-rose-500" : "text-gray-400"}`}>
+                            <Clock className="h-3 w-3" />
+                            <span>{new Date(task.dueDate).toLocaleDateString("mn-MN")}</span>
+                            {overdue && <span className="text-rose-500 font-medium">(Хоцорсон)</span>}
+                          </div>
+                        )}
+
+                        {/* Move buttons */}
+                        <div className="flex gap-1.5 opacity-0 group-hover:opacity-100 transition-opacity">
+                          {prev && (
+                            <button
+                              onClick={() => handleMove(task._id, prev)}
+                              className="flex items-center gap-1 text-[10px] text-gray-400 hover:text-gray-700 bg-gray-100 hover:bg-gray-200 px-2 py-1 rounded-lg transition-colors"
+                            >
+                              <ChevronLeft className="h-3 w-3" /> Буцаах
+                            </button>
+                          )}
+                          {next && (
+                            <button
+                              onClick={() => handleMove(task._id, next)}
+                              className="flex items-center gap-1 text-[10px] text-indigo-500 hover:text-indigo-700 bg-indigo-50 hover:bg-indigo-100 px-2 py-1 rounded-lg transition-colors ml-auto"
+                            >
+                              Дараах <ChevronRight className="h-3 w-3" />
+                            </button>
+                          )}
+                        </div>
+                      </div>
+                    )
+                  })}
+
+                  {/* Empty state */}
+                  {colTasks.length === 0 && (
+                    <div className="border-2 border-dashed border-gray-200 rounded-2xl p-6 text-center">
+                      <p className="text-xs text-gray-300">Ажил байхгүй</p>
+                    </div>
+                  )}
+                </div>
+              )
+            })}
+          </div>
+        )}
+      </div>
+
+      {/* Add Modal */}
+      {showForm && (
+        <div className="fixed inset-0 bg-black/40 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+          <div className="bg-white rounded-3xl shadow-2xl w-full max-w-md p-6">
+            <div className="flex items-center justify-between mb-5">
+              <h3 className="text-lg font-bold text-gray-900">Ажил нэмэх</h3>
+              <button onClick={() => setShowForm(false)} className="text-gray-400 hover:text-gray-600"><X className="h-5 w-5" /></button>
+            </div>
+
+            <div className="space-y-3">
+              <div>
+                <label className="block text-xs font-medium text-gray-600 mb-1">Гарчиг *</label>
+                <input
+                  type="text" placeholder="Юу хийх вэ?"
+                  value={form.title} onChange={e => setForm(f => ({ ...f, title: e.target.value }))}
+                  className="w-full border border-gray-200 rounded-2xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-300"
+                  autoFocus
+                />
+              </div>
+              <div>
+                <label className="block text-xs font-medium text-gray-600 mb-1">Тайлбар</label>
+                <textarea
+                  placeholder="Дэлгэрэнгүй..."
+                  value={form.description} onChange={e => setForm(f => ({ ...f, description: e.target.value }))}
+                  className="w-full border border-gray-200 rounded-2xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-300 resize-none"
+                  rows={2}
+                />
+              </div>
+              <div>
+                <label className="block text-xs font-medium text-gray-600 mb-1">Яаралтай байдал</label>
+                <div className="flex gap-2">
+                  {(["low", "normal", "high"] as const).map(p => (
+                    <button
+                      key={p}
+                      onClick={() => setForm(f => ({ ...f, priority: p }))}
+                      className={`flex-1 py-2 rounded-xl text-xs font-medium transition-colors border ${
+                        form.priority === p
+                          ? p === "high" ? "bg-rose-500 text-white border-rose-500"
+                            : p === "normal" ? "bg-amber-400 text-white border-amber-400"
+                            : "bg-slate-500 text-white border-slate-500"
+                          : "border-gray-200 text-gray-500 hover:bg-gray-50"
+                      }`}
+                    >
+                      {p === "high" ? "Яаралтай" : p === "normal" ? "Дунд" : "Бага"}
+                    </button>
+                  ))}
+                </div>
+              </div>
+              <div>
+                <label className="block text-xs font-medium text-gray-600 mb-1">Дуусах огноо</label>
+                <input
+                  type="date"
+                  value={form.dueDate} onChange={e => setForm(f => ({ ...f, dueDate: e.target.value }))}
+                  className="w-full border border-gray-200 rounded-2xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-300"
+                />
+              </div>
+            </div>
+
+            <div className="flex gap-3 mt-5">
+              <button onClick={() => setShowForm(false)} className="flex-1 py-2.5 border border-gray-200 rounded-2xl text-sm text-gray-600 hover:bg-gray-50">
+                Болих
+              </button>
+              <button
+                onClick={handleSave} disabled={saving || !form.title}
+                className="flex-1 py-2.5 bg-gray-900 text-white rounded-2xl text-sm font-medium hover:bg-gray-700 disabled:opacity-50"
+              >
+                {saving ? "Хадгалж байна..." : "Нэмэх"}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  )
+}
