@@ -150,7 +150,6 @@ function AuthForm() {
                 </Link>
               </div>
               <div className="space-y-2">
-                <FacebookButton onClick={handleFacebook}>Facebook-ээр үргэлжлүүлэх</FacebookButton>
                 <GoogleButton onClick={handleGoogle}>Google-ээр үргэлжлүүлэх</GoogleButton>
               </div>
               <div className="flex items-center gap-3 text-xs text-muted-foreground">
@@ -190,7 +189,6 @@ function AuthForm() {
                 <PasswordInput id="reg-password" value={regPassword} onChange={e => setRegPassword(e.target.value)} required className="mt-1" autoComplete="new-password" />
               </div>
               <div className="space-y-2">
-                <FacebookButton onClick={handleFacebook}>Facebook-ээр үргэлжлүүлэх</FacebookButton>
                 <GoogleButton onClick={handleGoogle}>Google-ээр үргэлжлүүлэх</GoogleButton>
               </div>
               <div className="flex items-center gap-3 text-xs text-muted-foreground">
