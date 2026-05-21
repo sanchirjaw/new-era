@@ -28,6 +28,7 @@ function AuthForm() {
   const [regName, setRegName] = useState("")
   const [regEmail, setRegEmail] = useState("")
   const [regPhone, setRegPhone] = useState("")
+  const [regContact, setRegContact] = useState("")
   const [regPassword, setRegPassword] = useState("")
   const [regLoading, setRegLoading] = useState(false)
   const [regError, setRegError] = useState("")
@@ -72,13 +73,16 @@ function AuthForm() {
       setRegLoading(false)
       return
     }
-    if (!regEmail && !regPhone) {
-      setRegError("Имэйл эсвэл утасны дугаарын аль нэгийг оруулна уу")
+    if (!regContact.trim()) {
+      setRegError("Имэйл эсвэл утасны дугаараа оруулна уу")
       setRegLoading(false)
       return
     }
-    if (regPhone && !/^\+?[0-9\s-]{7,15}$/.test(regPhone)) {
-      setRegError("Утасны дугаарын формат буруу байна. Жишээ: 99112233")
+    // Detect if email or phone
+    const isEmail = regContact.includes("@")
+    const isPhone = /^\+?[0-9\s-]{7,15}$/.test(regContact)
+    if (!isEmail && !isPhone) {
+      setRegError("Имэйл эсвэл утасны дугаарын формат буруу байна")
       setRegLoading(false)
       return
     }
@@ -87,7 +91,9 @@ function AuthForm() {
       setRegLoading(false)
       return
     }
-    const success = await register(regName, regEmail, regPassword, regPhone)
+    const email = isEmail ? regContact : ""
+    const phone = !isEmail ? regContact : ""
+    const success = await register(regName, email, regPassword, phone)
     if (success) {
       router.push("/")
     } else {
@@ -175,14 +181,8 @@ function AuthForm() {
                 <Input id="reg-name" type="text" value={regName} onChange={e => setRegName(e.target.value)} required className="mt-1" placeholder="Бүтэн нэрээ оруулна уу" />
               </div>
               <div>
-                <Label htmlFor="reg-email">
-                  Имэйл <span className="text-muted-foreground text-xs">(аль нэгийг оруулна уу)</span>
-                </Label>
-                <Input id="reg-email" type="email" value={regEmail} onChange={e => setRegEmail(e.target.value)} className="mt-1" autoComplete="email" placeholder="example@mail.com" />
-              </div>
-              <div>
-                <Label htmlFor="reg-phone">Утасны дугаар</Label>
-                <Input id="reg-phone" type="tel" value={regPhone} onChange={e => setRegPhone(e.target.value)} placeholder="99112233" className="mt-1" autoComplete="tel" />
+                <Label htmlFor="reg-contact">Имэйл эсвэл утасны дугаар <span className="text-red-500">*</span></Label>
+                <Input id="reg-contact" type="text" value={regContact} onChange={e => setRegContact(e.target.value)} required className="mt-1" placeholder="example@mail.com эсвэл 99112233" />
               </div>
               <div>
                 <Label htmlFor="reg-password">Нууц үг <span className="text-red-500">*</span></Label>
