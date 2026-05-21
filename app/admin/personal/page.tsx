@@ -4,8 +4,8 @@ import { useState, useEffect } from "react"
 import { useRouter } from "next/navigation"
 import {
   TrendingUp, TrendingDown, Wallet, Plus, Trash2, X,
-  ChevronRight, Flag, Calendar, CheckCircle2, Circle, Loader2,
-  LayoutKanban, BarChart3, AlertCircle, Clock
+  ChevronRight, CheckCircle2, Circle, Loader2,
+  Kanban, BarChart3, AlertCircle, Clock
 } from "lucide-react"
 
 // ─── Types ───────────────────────────────────────────────
@@ -172,7 +172,7 @@ export default function PersonalPage() {
           onClick={() => setTab("flow")}
           className={`flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-semibold transition-all ${tab === "flow" ? "bg-slate-800 text-white shadow" : "text-slate-500 hover:text-slate-700"}`}
         >
-          <LayoutKanban className="w-4 h-4" /> Төлөвлөгөө
+          <Kanban className="w-4 h-4" /> Төлөвлөгөө
         </button>
       </div>
 
