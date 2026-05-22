@@ -35,11 +35,14 @@ export async function GET(request: NextRequest) {
 
   const boards = await col.find({}).sort({ updatedAt: -1 }).toArray()
   return NextResponse.json({
-    boards: boards.map(b => ({
-      _id: b._id.toString(), name: b.name,
-      nodeCount: b.nodes?.length ?? 0,
-      updatedAt: b.updatedAt,
-    }))
+    boards: boards
+      .filter(b => b.name !== undefined && b.docId === undefined) // exclude legacy docId docs
+      .map(b => ({
+        _id: b._id.toString(),
+        name: b.name ?? "Нэргүй",
+        nodeCount: b.nodes?.length ?? 0,
+        updatedAt: b.updatedAt,
+      }))
   })
 }
 

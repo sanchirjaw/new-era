@@ -170,7 +170,7 @@ function BoardSidebar({ boards, activeId, onSelect, onCreate, onDelete, onRename
   const [search, setSearch] = useState("")
   const [renamingId, setRenamingId] = useState<string | null>(null)
   const [renameVal, setRenameVal] = useState("")
-  const filtered = boards.filter(b => b.name.toLowerCase().includes(search.toLowerCase()))
+  const filtered = boards.filter(b => (b.name ?? "").toLowerCase().includes(search.toLowerCase()))
 
   return (
     <div className="w-52 bg-white border-r border-gray-100 flex flex-col flex-shrink-0 h-full">
