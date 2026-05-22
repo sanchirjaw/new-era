@@ -1,14 +1,13 @@
 "use client"
 
-import {
-  useState, useCallback, useEffect, useRef,
-} from "react"
+import { useState, useCallback, useEffect, useRef } from "react"
 import Link from "next/link"
 import {
-  ReactFlow, Background, Controls, MiniMap, addEdge,
+  ReactFlow, Background, Controls, MiniMap,
   useNodesState, useEdgesState, useReactFlow, ReactFlowProvider,
+  addEdge, ConnectionMode,
   type Node, type Edge, type Connection, type NodeTypes,
-  Handle, Position, Panel, ConnectionMode,
+  Handle, Position, Panel,
 } from "@xyflow/react"
 import "@xyflow/react/dist/style.css"
 import {
@@ -17,65 +16,59 @@ import {
   Pencil, Copy, Layers, FilePlus, Search,
 } from "lucide-react"
 
-// ─── Themes ──────────────────────────────────────────────
+// ── Themes ─────────────────────────────────────────────
 const THEMES = [
   { id: "indigo",  bg: "#eef2ff", border: "#818cf8", text: "#3730a3", line: "#818cf8", name: "Цэнхэр" },
-  { id: "violet",  bg: "#f5f3ff", border: "#a78bfa", text: "#4c1d95", line: "#a78bfa", name: "Нил ягаан" },
+  { id: "violet",  bg: "#f5f3ff", border: "#a78bfa", text: "#4c1d95", line: "#a78bfa", name: "Нил" },
   { id: "rose",    bg: "#fff1f2", border: "#fb7185", text: "#9f1239", line: "#fb7185", name: "Ягаан" },
   { id: "amber",   bg: "#fffbeb", border: "#fbbf24", text: "#92400e", line: "#fbbf24", name: "Шар" },
   { id: "emerald", bg: "#ecfdf5", border: "#34d399", text: "#065f46", line: "#34d399", name: "Ногоон" },
   { id: "sky",     bg: "#f0f9ff", border: "#38bdf8", text: "#0c4a6e", line: "#38bdf8", name: "Тэнгэр" },
   { id: "slate",   bg: "#f8fafc", border: "#94a3b8", text: "#1e293b", line: "#94a3b8", name: "Саарал" },
 ]
-const getTheme = (id: string) => THEMES.find(t => t.id === id) ?? THEMES[0]
+const T = (id: string) => THEMES.find(t => t.id === id) ?? THEMES[0]
 
 const SHAPES = [
-  { id: "card",    label: "Карт",     icon: "▭" },
-  { id: "bubble",  label: "Бөмбөлөг", icon: "◯" },
-  { id: "box",     label: "Хайрцаг",  icon: "□" },
-  { id: "diamond", label: "Ромб",     icon: "◇" },
-  { id: "pill",    label: "Пилл",     icon: "⬭" },
+  { id: "card",   icon: "▭" }, { id: "bubble", icon: "◯" },
+  { id: "box",    icon: "□" }, { id: "diamond", icon: "◇" },
+  { id: "pill",   icon: "⬭" },
 ]
-
-const EDGE_TYPES = [
-  { id: "default",    label: "Муруй" },
-  { id: "straight",   label: "Шулуун" },
-  { id: "smoothstep", label: "Шатлал" },
-  { id: "step",       label: "Алхам" },
+const ETYPES = [
+  { id: "default", label: "Муруй" }, { id: "straight", label: "Шулуун" },
+  { id: "smoothstep", label: "Шатлал" }, { id: "step", label: "Алхам" },
 ]
 
 let uid = Date.now()
-const newId = () => `n_${++uid}`
+const nid = () => `n_${++uid}`
 
 type BoardInfo = { _id: string; name: string; nodeCount: number; updatedAt: string }
 
-// ─── Custom Node ──────────────────────────────────────────
+// ── Custom Node ─────────────────────────────────────────
 function MindNode({ id, data, selected }: { id: string; data: any; selected: boolean }) {
   const [editing, setEditing] = useState(false)
-  const [editVal, setEditVal] = useState("")
-  const inputRef = useRef<HTMLInputElement>(null)
-  const t = getTheme(data.theme)
+  const [val, setVal] = useState("")
+  const ref = useRef<HTMLInputElement>(null)
+  const t = T(data.theme ?? "indigo")
   const shape = data.shape ?? "card"
   const isRoot = !!data.isRoot
+  const hs = { background: "transparent", border: "none", width: 10, height: 10, zIndex: 5 }
 
   const startEdit = (e: React.MouseEvent) => {
     e.stopPropagation()
-    setEditVal(data.label ?? "")
+    setVal(data.label ?? "")
     setEditing(true)
-    setTimeout(() => inputRef.current?.focus(), 30)
+    setTimeout(() => ref.current?.focus(), 30)
   }
-
   const endEdit = () => {
     setEditing(false)
-    data.onLabelChange?.(id, editVal)
+    data.onLabelChange?.(id, val)
   }
 
-  const borderRadius =
+  const radius =
     shape === "bubble" || shape === "pill" ? 999 :
-    shape === "box" ? 6 :
-    isRoot ? 20 : 14
+    shape === "box" ? 6 : isRoot ? 20 : 14
 
-  const hs = { background: "transparent", border: "none", width: 10, height: 10, zIndex: 5 }
+  const padH = shape === "bubble" || shape === "pill" ? (isRoot ? 28 : 22) : (isRoot ? 18 : 14)
 
   return (
     <div style={{ position: "relative" }}>
@@ -84,44 +77,29 @@ function MindNode({ id, data, selected }: { id: string; data: any; selected: boo
       <Handle type="target" position={Position.Bottom} style={hs} />
       <Handle type="target" position={Position.Right}  style={hs} />
 
-      {/* Card */}
-      <div
-        onDoubleClick={startEdit}
-        style={{
-          background: t.bg,
-          border: `${selected ? 2.5 : isRoot ? 2 : 1.5}px solid ${t.border}`,
-          borderRadius,
-          padding: shape === "bubble" || shape === "pill"
-            ? (isRoot ? "14px 28px" : "10px 22px")
-            : (isRoot ? "14px 18px" : "10px 14px"),
-          minWidth: isRoot ? 150 : 110,
-          maxWidth: 230,
-          boxShadow: selected
-            ? `0 0 0 3px ${t.line}44, 0 6px 20px ${t.line}33`
-            : isRoot ? `0 4px 20px ${t.line}44` : `0 2px 10px rgba(0,0,0,0.07)`,
-          cursor: "default",
-          userSelect: "none" as const,
-          transition: "box-shadow 0.15s",
-        }}
-      >
+      <div onDoubleClick={startEdit} style={{
+        background: t.bg,
+        border: `${selected ? 2.5 : isRoot ? 2 : 1.5}px solid ${t.border}`,
+        borderRadius: radius,
+        padding: `${isRoot ? 14 : 10}px ${padH}px`,
+        minWidth: isRoot ? 150 : 110, maxWidth: 230,
+        boxShadow: selected
+          ? `0 0 0 3px ${t.line}44, 0 6px 20px ${t.line}33`
+          : isRoot ? `0 4px 20px ${t.line}44` : "0 2px 10px rgba(0,0,0,0.07)",
+        cursor: "default", userSelect: "none" as const, transition: "box-shadow 0.15s",
+      }}>
         {isRoot && (
           <div style={{ width: 8, height: 8, borderRadius: "50%", background: t.border, marginBottom: 6 }} />
         )}
         {editing ? (
-          <input
-            ref={inputRef}
-            value={editVal}
-            onChange={e => setEditVal(e.target.value)}
-            onBlur={endEdit}
-            onKeyDown={e => e.key === "Enter" && endEdit()}
-            style={{
-              background: "transparent", border: "none", outline: "none",
+          <input ref={ref} value={val} onChange={e => setVal(e.target.value)}
+            onBlur={endEdit} onKeyDown={e => e.key === "Enter" && endEdit()}
+            style={{ background: "transparent", border: "none", outline: "none",
               fontSize: isRoot ? 14 : 12, fontWeight: isRoot ? 800 : 600,
-              color: t.text, width: "100%", padding: 0,
-            }}
-          />
+              color: t.text, width: "100%", padding: 0 }} />
         ) : (
-          <p style={{ fontSize: isRoot ? 14 : 12, fontWeight: isRoot ? 800 : 600, color: t.text, margin: 0, lineHeight: 1.3 }}>
+          <p style={{ fontSize: isRoot ? 14 : 12, fontWeight: isRoot ? 800 : 600,
+            color: t.text, margin: 0, lineHeight: 1.3 }}>
             {data.label || "..."}
           </p>
         )}
@@ -137,33 +115,26 @@ function MindNode({ id, data, selected }: { id: string; data: any; selected: boo
       <Handle type="source" position={Position.Left}   id="l" style={{ ...hs, left: -5 }} />
       <Handle type="source" position={Position.Top}    id="t" style={{ ...hs, top: -5 }} />
 
-      {/* + button */}
-      <button
-        className="mind-add-btn"
-        onMouseDown={e => { e.stopPropagation(); data.onAddChild?.(id) }}
-        title="Дэд node (Tab)"
+      <button className="mind-add-btn" onMouseDown={e => { e.stopPropagation(); data.onAddChild?.(id) }}
         style={{
           position: "absolute", right: -15, top: "50%", transform: "translateY(-50%)",
-          width: 24, height: 24, borderRadius: "50%",
-          background: t.border, color: "#fff", border: "2.5px solid #fff",
-          display: "flex", alignItems: "center", justifyContent: "center",
+          width: 24, height: 24, borderRadius: "50%", background: t.border, color: "#fff",
+          border: "2.5px solid #fff", display: "flex", alignItems: "center", justifyContent: "center",
           fontSize: 16, fontWeight: 700, cursor: "pointer",
-          boxShadow: `0 2px 8px ${t.line}77`,
-          opacity: 0, transition: "opacity 0.15s",
+          boxShadow: `0 2px 8px ${t.line}77`, opacity: 0, transition: "opacity 0.15s",
           zIndex: 20, lineHeight: 1, padding: 0,
-        }}
-      >+</button>
+        }}>+</button>
     </div>
   )
 }
 
 const nodeTypes: NodeTypes = { mind: MindNode }
 
-// ─── Context Menu ──────────────────────────────────────────
+// ── Context Menu ────────────────────────────────────────
 function CtxMenu({ x, y, nodeId, edgeId, onClose, onDelete, onDuplicate, onAddChild }: any) {
   return (
     <div style={{ position: "fixed", left: x, top: y, zIndex: 9999 }} onMouseLeave={onClose}>
-      <div className="bg-white rounded-2xl shadow-2xl border border-gray-100 overflow-hidden py-1 w-44">
+      <div className="bg-white rounded-2xl shadow-2xl border border-gray-100 py-1 w-44 overflow-hidden">
         {nodeId && <>
           <button onClick={() => { onAddChild(nodeId); onClose() }}
             className="w-full flex items-center gap-2.5 px-4 py-2 text-sm text-gray-700 hover:bg-gray-50">
@@ -190,8 +161,94 @@ function CtxMenu({ x, y, nodeId, edgeId, onClose, onDelete, onDuplicate, onAddCh
   )
 }
 
-// ─── Canvas ───────────────────────────────────────────────
-function MindCanvas({ boardId, onBoardUpdate }: { boardId: string | null; onBoardUpdate: (n: Node[], e: Edge[]) => void }) {
+// ── Board Sidebar ───────────────────────────────────────
+function BoardSidebar({ boards, activeId, onSelect, onCreate, onDelete, onRename, loading }: {
+  boards: BoardInfo[]; activeId: string | null
+  onSelect: (id: string) => void; onCreate: () => void
+  onDelete: (id: string) => void; onRename: (id: string, n: string) => void
+  loading: boolean
+}) {
+  const [search, setSearch] = useState("")
+  const [renamingId, setRenamingId] = useState<string | null>(null)
+  const [renameVal, setRenameVal] = useState("")
+  const filtered = boards.filter(b => b.name.toLowerCase().includes(search.toLowerCase()))
+
+  return (
+    <div className="w-52 bg-white border-r border-gray-100 flex flex-col flex-shrink-0 h-full">
+      <div className="px-3 pt-3 pb-2 border-b border-gray-100 flex-shrink-0">
+        <div className="flex items-center justify-between mb-2">
+          <div className="flex items-center gap-1.5">
+            <Layers className="h-3.5 w-3.5 text-gray-400" />
+            <span className="text-[11px] font-semibold text-gray-500 uppercase tracking-wide">Зураглалууд</span>
+          </div>
+          <button onClick={onCreate} className="p-1 rounded-lg hover:bg-indigo-50 text-indigo-500" title="Шинэ">
+            <FilePlus className="h-3.5 w-3.5" />
+          </button>
+        </div>
+        <div className="relative">
+          <Search className="h-3 w-3 text-gray-300 absolute left-2.5 top-2.5" />
+          <input type="text" placeholder="Хайх..." value={search} onChange={e => setSearch(e.target.value)}
+            className="w-full text-[11px] pl-7 pr-2 py-1.5 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-200 bg-gray-50" />
+        </div>
+      </div>
+
+      <div className="flex-1 overflow-y-auto py-1.5">
+        {loading ? (
+          <div className="flex justify-center py-6"><Loader2 className="h-5 w-5 animate-spin text-gray-300" /></div>
+        ) : filtered.length === 0 ? (
+          <p className="text-center py-6 text-[11px] text-gray-300">Зураглал байхгүй</p>
+        ) : filtered.map(b => (
+          <div key={b._id}
+            className={`group mx-1.5 mb-0.5 rounded-xl transition-colors ${activeId === b._id ? "bg-indigo-50" : "hover:bg-gray-50"}`}>
+            {renamingId === b._id ? (
+              <div className="px-2.5 py-2">
+                <input autoFocus value={renameVal} onChange={e => setRenameVal(e.target.value)}
+                  onBlur={() => { onRename(b._id, renameVal); setRenamingId(null) }}
+                  onKeyDown={e => {
+                    if (e.key === "Enter") { onRename(b._id, renameVal); setRenamingId(null) }
+                    if (e.key === "Escape") setRenamingId(null)
+                  }}
+                  className="w-full text-[11px] border border-indigo-300 rounded-lg px-2 py-1 focus:outline-none" />
+              </div>
+            ) : (
+              <button className="w-full text-left px-2.5 py-2.5" onClick={() => onSelect(b._id)}>
+                <div className="flex items-start justify-between gap-1">
+                  <div className="flex-1 min-w-0">
+                    <p className={`text-[11px] font-medium truncate ${activeId === b._id ? "text-indigo-700" : "text-gray-700"}`}>{b.name}</p>
+                    <p className="text-[9px] text-gray-400 mt-0.5">{b.nodeCount} node</p>
+                  </div>
+                  <div className="flex gap-0.5 opacity-0 group-hover:opacity-100 transition-opacity flex-shrink-0 mt-0.5">
+                    <button onClick={e => { e.stopPropagation(); setRenamingId(b._id); setRenameVal(b.name) }}
+                      className="p-1 rounded hover:bg-white text-gray-400 hover:text-gray-600">
+                      <Pencil className="h-2.5 w-2.5" />
+                    </button>
+                    <button onClick={e => { e.stopPropagation(); if (confirm(`"${b.name}" устгах уу?`)) onDelete(b._id) }}
+                      className="p-1 rounded hover:bg-rose-50 text-gray-400 hover:text-rose-500">
+                      <Trash2 className="h-2.5 w-2.5" />
+                    </button>
+                  </div>
+                </div>
+              </button>
+            )}
+          </div>
+        ))}
+      </div>
+
+      <div className="p-2.5 border-t border-gray-100 flex-shrink-0">
+        <button onClick={onCreate}
+          className="w-full flex items-center justify-center gap-1.5 py-2 rounded-xl text-[11px] font-medium text-indigo-600 bg-indigo-50 hover:bg-indigo-100 transition-colors">
+          <Plus className="h-3 w-3" /> Шинэ зураглал
+        </button>
+      </div>
+    </div>
+  )
+}
+
+// ── Canvas (uses refs to avoid nested state setters) ────
+function MindCanvas({ boardId, onBoardUpdate }: {
+  boardId: string | null
+  onBoardUpdate: (n: Node[]) => void
+}) {
   const [nodes, setNodes, onNodesChange] = useNodesState<Node>([])
   const [edges, setEdges, onEdgesChange] = useEdgesState<Edge>([])
   const [saving, setSaving] = useState(false)
@@ -205,92 +262,83 @@ function MindCanvas({ boardId, onBoardUpdate }: { boardId: string | null; onBoar
   const hist = useRef<{ nodes: Node[]; edges: Edge[] }[]>([])
   const histIdx = useRef(-1)
   const { fitView } = useReactFlow()
-  const edgeStyleRef = useRef(edgeStyle)
+
+  // ── Refs to always have latest state without closure issues ──
+  const nodesRef = useRef<Node[]>([])
+  const edgesRef = useRef<Edge[]>([])
+  const boardIdRef = useRef<string | null>(null)
+  const edgeStyleRef = useRef("default")
+
+  useEffect(() => { nodesRef.current = nodes }, [nodes])
+  useEffect(() => { edgesRef.current = edges }, [edges])
+  useEffect(() => { boardIdRef.current = boardId }, [boardId])
   useEffect(() => { edgeStyleRef.current = edgeStyle }, [edgeStyle])
 
-  // ── Clean data for save (remove functions) ──
-  const cleanNodes = (ns: Node[]) => ns.map(n => ({
-    ...n, data: { ...n.data, onAddChild: undefined, onLabelChange: undefined }
-  }))
+  // ── Helpers ──
+  const cleanData = (ns: Node[]) =>
+    ns.map(n => ({ ...n, data: { ...n.data, onAddChild: undefined, onLabelChange: undefined } }))
 
-  // ── History ──
-  const pushHist = (ns: Node[], es: Edge[]) => {
-    hist.current = hist.current.slice(0, histIdx.current + 1)
-    hist.current.push({ nodes: cleanNodes(ns), edges: es })
-    if (hist.current.length > 60) hist.current.shift(); else histIdx.current++
-  }
-
-  const undo = () => {
-    if (histIdx.current <= 0) return
-    histIdx.current--
-    const s = hist.current[histIdx.current]
-    setNodes(wire(s.nodes)); setEdges(s.edges)
-  }
-  const redo = () => {
-    if (histIdx.current >= hist.current.length - 1) return
-    histIdx.current++
-    const s = hist.current[histIdx.current]
-    setNodes(wire(s.nodes)); setEdges(s.edges)
-  }
-
-  // ── Wire callbacks to nodes ──
-  const wire = useCallback((ns: Node[]): Node[] =>
-    ns.map(n => ({ ...n, data: { ...n.data, onAddChild: addChild, onLabelChange: labelChange } }))
-  , [])
-
-  // ── Auto-save ──
-  const autoSave = useCallback((ns: Node[], es: Edge[]) => {
-    if (!boardId) return
+  const persist = (ns: Node[], es: Edge[]) => {
+    const id = boardIdRef.current
+    if (!id) return
     if (saveTimer.current) clearTimeout(saveTimer.current)
     saveTimer.current = setTimeout(() => {
       fetch("/api/admin/personal/flow", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         credentials: "include",
-        body: JSON.stringify({ id: boardId, nodes: cleanNodes(ns), edges: es }),
-      }).then(() => onBoardUpdate(ns, es))
-    }, 1500)
-  }, [boardId])
+        body: JSON.stringify({ id, nodes: cleanData(ns), edges: es }),
+      }).then(() => onBoardUpdate(ns))
+    }, 1200)
+  }
+
+  const pushHist = (ns: Node[], es: Edge[]) => {
+    hist.current = hist.current.slice(0, histIdx.current + 1)
+    hist.current.push({ nodes: cleanData(ns), edges: es })
+    if (hist.current.length > 60) hist.current.shift(); else histIdx.current++
+  }
+
+  // ── Wire callbacks ──
+  const wire = (ns: Node[]): Node[] =>
+    ns.map(n => ({ ...n, data: { ...n.data, onAddChild: addChild, onLabelChange: labelChange } }))
 
   // ── Label change ──
-  const labelChange = useCallback((nid: string, val: string) => {
-    setNodes(prev => {
-      const updated = prev.map(n => n.id === nid ? { ...n, data: { ...n.data, label: val } } : n)
-      setSelNode(s => s?.id === nid ? { ...s, data: { ...s.data, label: val } } : s)
-      pushHist(updated, [])
-      autoSave(updated, [])
-      return updated
-    })
-  }, [autoSave])
+  const labelChange = useCallback((nodeId: string, newLabel: string) => {
+    const updated = nodesRef.current.map(n =>
+      n.id === nodeId ? { ...n, data: { ...n.data, label: newLabel } } : n
+    )
+    setNodes(wire(updated))
+    setSelNode(s => s?.id === nodeId ? { ...s, data: { ...s.data, label: newLabel } } : s)
+    pushHist(updated, edgesRef.current)
+    persist(updated, edgesRef.current)
+  }, [])
 
   // ── Add child ──
   const addChild = useCallback((parentId: string) => {
-    setNodes(prev => {
-      const parent = prev.find(n => n.id === parentId)
-      if (!parent) return prev
-      const childId = newId()
-      const themeId = (parent.data?.theme as string) ?? "indigo"
-      const child: Node = {
-        id: childId, type: "mind",
-        position: { x: parent.position.x + 220, y: parent.position.y + (Math.random() - 0.5) * 140 },
-        data: { label: "Шинэ", theme: themeId, shape: parent.data?.shape ?? "card", isRoot: false,
-          onAddChild: addChild, onLabelChange: labelChange },
-      }
-      const edge: Edge = {
-        id: `e_${parentId}_${childId}`, source: parentId, target: childId,
-        type: edgeStyleRef.current,
-        style: { stroke: getTheme(themeId).line, strokeWidth: 2.5 },
-      }
-      const updNodes = [...prev, child]
-      setEdges(es => {
-        const updEdges = [...es, edge]
-        pushHist(updNodes, updEdges)
-        autoSave(updNodes, updEdges)
-        return updEdges
-      })
-      return updNodes
-    })
-  }, [autoSave, labelChange])
+    const ns = nodesRef.current
+    const es = edgesRef.current
+    const parent = ns.find(n => n.id === parentId)
+    if (!parent) return
+    const childId = nid()
+    const themeId = (parent.data?.theme as string) ?? "indigo"
+    const child: Node = {
+      id: childId, type: "mind",
+      position: { x: parent.position.x + 220, y: parent.position.y + (Math.random() - 0.5) * 140 },
+      data: { label: "Шинэ", theme: themeId, shape: parent.data?.shape ?? "card",
+        isRoot: false, note: "", onAddChild: addChild, onLabelChange: labelChange },
+    }
+    const edge: Edge = {
+      id: `e_${parentId}_${childId}`, source: parentId, target: childId,
+      type: edgeStyleRef.current,
+      style: { stroke: T(themeId).line, strokeWidth: 2.5 },
+    }
+    const updNodes = [...ns, child]
+    const updEdges = [...es, edge]
+    setNodes(updNodes)
+    setEdges(updEdges)
+    pushHist(updNodes, updEdges)
+    persist(updNodes, updEdges)
+  }, [labelChange])
 
   // ── Load board ──
   useEffect(() => {
@@ -305,173 +353,161 @@ function MindCanvas({ boardId, onBoardUpdate }: { boardId: string | null; onBoar
         pushHist(ns, es)
         setTimeout(() => fitView({ padding: 0.25 }), 150)
       })
+      .catch(console.error)
       .finally(() => setLoading(false))
   }, [boardId])
 
   // ── Keyboard ──
   useEffect(() => {
     const h = (e: KeyboardEvent) => {
-      if ((e.ctrlKey || e.metaKey) && e.key === "z" && !e.shiftKey) { e.preventDefault(); undo() }
-      if ((e.ctrlKey || e.metaKey) && (e.key === "y" || (e.shiftKey && e.key === "Z"))) { e.preventDefault(); redo() }
+      if ((e.ctrlKey || e.metaKey) && e.key === "z" && !e.shiftKey) {
+        e.preventDefault()
+        if (histIdx.current <= 0) return
+        histIdx.current--
+        const s = hist.current[histIdx.current]
+        setNodes(wire(s.nodes)); setEdges(s.edges)
+      }
+      if ((e.ctrlKey || e.metaKey) && (e.key === "y" || (e.shiftKey && e.key === "Z"))) {
+        e.preventDefault()
+        if (histIdx.current >= hist.current.length - 1) return
+        histIdx.current++
+        const s = hist.current[histIdx.current]
+        setNodes(wire(s.nodes)); setEdges(s.edges)
+      }
       if (e.key === "Tab") {
         e.preventDefault()
-        setSelNode(s => { if (s) addChild(s.id); return s })
+        const sn = selNode
+        if (sn) addChild(sn.id)
       }
     }
     window.addEventListener("keydown", h)
     return () => window.removeEventListener("keydown", h)
-  }, [addChild])
+  }, [addChild, selNode])
 
   // ── Connect ──
   const onConnect = useCallback((p: Connection) => {
     if (!p.source || !p.target) return
-    setNodes(prev => {
-      const src = prev.find(n => n.id === p.source)
-      const themeId = (src?.data?.theme as string) ?? "indigo"
-      const edge: Edge = {
-        id: `e_${p.source}_${p.target}_${Date.now()}`,
-        source: p.source!, target: p.target!,
-        type: edgeStyleRef.current,
-        style: { stroke: getTheme(themeId).line, strokeWidth: 2.5 },
-      }
-      setEdges(es => {
-        const updated = addEdge(edge, es)
-        pushHist(prev, updated); autoSave(prev, updated)
-        return updated
-      })
-      return prev
-    })
-  }, [autoSave])
+    const ns = nodesRef.current
+    const es = edgesRef.current
+    const src = ns.find(n => n.id === p.source)
+    const themeId = (src?.data?.theme as string) ?? "indigo"
+    const edge: Edge = {
+      id: `e_${p.source}_${p.target}_${Date.now()}`,
+      source: p.source, target: p.target,
+      type: edgeStyleRef.current,
+      style: { stroke: T(themeId).line, strokeWidth: 2.5 },
+    }
+    const updEdges = addEdge(edge, es)
+    setEdges(updEdges)
+    pushHist(ns, updEdges)
+    persist(ns, updEdges)
+  }, [])
 
-  // ── Add root node ──
+  // ── Add root ──
   const addRoot = () => {
-    const id = newId()
+    const id = nid()
     const themeId = THEMES[Math.floor(Math.random() * THEMES.length)].id
     const node: Node = {
       id, type: "mind",
       position: { x: 200 + Math.random() * 300, y: 200 + Math.random() * 200 },
-      data: { label: "Шинэ санаа", theme: themeId, shape: "card", isRoot: true,
+      data: { label: "Шинэ санаа", theme: themeId, shape: "card", isRoot: true, note: "",
         onAddChild: addChild, onLabelChange: labelChange },
     }
-    setNodes(prev => {
-      const updated = [...prev, node]
-      pushHist(updated, []); autoSave(updated, [])
-      return updated
-    })
+    const updated = [...nodesRef.current, node]
+    setNodes(updated)
+    pushHist(updated, edgesRef.current)
+    persist(updated, edgesRef.current)
   }
 
   // ── Auto layout ──
   const autoLayout = () => {
-    setNodes(prev => {
-      setEdges(es => {
-        const childMap: Record<string, string[]> = {}
-        es.forEach(e => { if (!childMap[e.source]) childMap[e.source] = []; childMap[e.source].push(e.target) })
-        const roots = prev.filter(n => !es.some(e => e.target === n.id))
-        const pos: Record<string, { x: number; y: number }> = {}
-        let ry = 80
-        const lay = (nid: string, x: number, y: number) => {
-          pos[nid] = { x, y }
-          const ch = childMap[nid] ?? []
-          let cy = y - ((ch.length - 1) * 100) / 2
-          ch.forEach(c => { lay(c, x + 240, cy); cy += 100 })
-        }
-        roots.forEach(r => { lay(r.id, 80, ry); ry += 400 })
-        const updated = prev.map(n => pos[n.id] ? { ...n, position: pos[n.id] } : n)
-        pushHist(updated, es); autoSave(updated, es)
-        setTimeout(() => fitView({ padding: 0.25 }), 100)
-        return es
-      })
-      return prev // will be updated by setNodes in setTimeout
-    })
-    // Re-set nodes after edges read
-    setNodes(prev => prev.map(n => ({ ...n })))
+    const ns = nodesRef.current
+    const es = edgesRef.current
+    const childMap: Record<string, string[]> = {}
+    es.forEach(e => { if (!childMap[e.source]) childMap[e.source] = []; childMap[e.source].push(e.target) })
+    const roots = ns.filter(n => !es.some(e => e.target === n.id))
+    const pos: Record<string, { x: number; y: number }> = {}
+    let ry = 80
+    const lay = (nodeId: string, x: number, y: number) => {
+      pos[nodeId] = { x, y }
+      const ch = childMap[nodeId] ?? []
+      let cy = y - ((ch.length - 1) * 100) / 2
+      ch.forEach(c => { lay(c, x + 240, cy); cy += 100 })
+    }
+    roots.forEach(r => { lay(r.id, 80, ry); ry += 400 })
+    const updated = ns.map(n => pos[n.id] ? { ...n, position: pos[n.id] } : n)
+    setNodes(wire(updated))
+    pushHist(updated, es); persist(updated, es)
+    setTimeout(() => fitView({ padding: 0.25 }), 100)
   }
 
   // ── Duplicate ──
-  const duplicate = (nid: string) => {
-    setNodes(prev => {
-      const src = prev.find(n => n.id === nid)
-      if (!src) return prev
-      const dup: Node = {
-        ...src, id: newId(),
-        position: { x: src.position.x + 40, y: src.position.y + 40 },
-        data: { ...src.data, onAddChild: addChild, onLabelChange: labelChange },
-      }
-      const updated = [...prev, dup]
-      pushHist(updated, []); autoSave(updated, [])
-      return updated
-    })
+  const duplicate = (nodeId: string) => {
+    const src = nodesRef.current.find(n => n.id === nodeId)
+    if (!src) return
+    const dup: Node = {
+      ...src, id: nid(),
+      position: { x: src.position.x + 40, y: src.position.y + 40 },
+      data: { ...src.data, onAddChild: addChild, onLabelChange: labelChange },
+    }
+    const updated = [...nodesRef.current, dup]
+    setNodes(updated)
+    pushHist(updated, edgesRef.current); persist(updated, edgesRef.current)
   }
 
   // ── Delete ──
-  const deleteItem = (nid: string | null, eid: string | null) => {
-    setNodes(prev => {
-      const ns = nid ? prev.filter(n => n.id !== nid) : prev
-      setEdges(es => {
-        const updated = eid ? es.filter(e => e.id !== eid) :
-          nid ? es.filter(e => e.source !== nid && e.target !== nid) : es
-        pushHist(ns, updated); autoSave(ns, updated)
-        return updated
-      })
-      if (nid) setSelNode(null)
-      if (eid) setSelEdgeId(null)
-      return ns
-    })
+  const deleteItem = (nodeId: string | null, edgeId: string | null) => {
+    const ns = nodeId ? nodesRef.current.filter(n => n.id !== nodeId) : nodesRef.current
+    const es = edgeId ? edgesRef.current.filter(e => e.id !== edgeId) :
+      nodeId ? edgesRef.current.filter(e => e.source !== nodeId && e.target !== nodeId) :
+      edgesRef.current
+    setNodes(ns); setEdges(es)
+    if (nodeId) setSelNode(null)
+    if (edgeId) setSelEdgeId(null)
+    pushHist(ns, es); persist(ns, es)
   }
 
   const deleteSelected = () => {
-    setNodes(prev => {
-      const selIds = new Set(prev.filter(n => n.selected).map(n => n.id))
-      const ns = prev.filter(n => !n.selected)
-      setEdges(es => {
-        const updated = es.filter(e => !e.selected && !selIds.has(e.source) && !selIds.has(e.target))
-        pushHist(ns, updated); autoSave(ns, updated)
-        return updated
-      })
-      return ns
-    })
+    const selIds = new Set(nodesRef.current.filter(n => n.selected).map(n => n.id))
+    const ns = nodesRef.current.filter(n => !n.selected)
+    const es = edgesRef.current.filter(e => !e.selected && !selIds.has(e.source) && !selIds.has(e.target))
+    setNodes(ns); setEdges(es)
+    pushHist(ns, es); persist(ns, es)
   }
 
-  // ── Save ──
-  const save = async () => {
-    if (!boardId) return
+  // ── Manual save ──
+  const handleSave = () => {
+    const id = boardIdRef.current
+    if (!id) return
     if (saveTimer.current) clearTimeout(saveTimer.current)
     setSaving(true)
-    setNodes(prev => {
-      setEdges(es => {
-        fetch("/api/admin/personal/flow", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          credentials: "include",
-          body: JSON.stringify({ id: boardId, nodes: cleanNodes(prev), edges: es }),
-        }).then(() => { setSaving(false); setSaved(true); setTimeout(() => setSaved(false), 2000) })
-        return es
-      })
-      return prev
-    })
+    fetch("/api/admin/personal/flow", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      credentials: "include",
+      body: JSON.stringify({ id, nodes: cleanData(nodesRef.current), edges: edgesRef.current }),
+    }).then(() => { setSaving(false); setSaved(true); setTimeout(() => setSaved(false), 2000) })
   }
 
-  // ── Update node prop ──
-  const updateNode = (prop: string, val: any) => {
-    setNodes(prev => {
-      const updated = prev.map(n =>
-        n.id === selNode?.id ? { ...n, data: { ...n.data, [prop]: val } } : n
-      )
-      setSelNode(s => s ? { ...s, data: { ...s.data, [prop]: val } } : s)
-      autoSave(updated, [])
-      return updated
-    })
+  // ── Update selected node ──
+  const updateNode = (prop: string, value: any) => {
+    if (!selNode) return
+    const updated = nodesRef.current.map(n =>
+      n.id === selNode.id ? { ...n, data: { ...n.data, [prop]: value } } : n
+    )
+    setNodes(wire(updated))
+    setSelNode(s => s ? { ...s, data: { ...s.data, [prop]: value } } : s)
+    persist(updated, edgesRef.current)
   }
 
-  const updateEdge = (prop: string, val: any) => {
-    setEdges(prev => {
-      const updated = prev.map(e => e.id === selEdgeId ? { ...e, [prop]: val } : e)
-      autoSave([], updated)
-      return updated
-    })
+  const updateEdge = (prop: string, value: any) => {
+    if (!selEdgeId) return
+    const updated = edgesRef.current.map(e => e.id === selEdgeId ? { ...e, [prop]: value } : e)
+    setEdges(updated)
+    persist(nodesRef.current, updated)
   }
 
-  const selChange = useCallback(({ nodes: sn, edges: se }: any) => {
+  const onSelChange = useCallback(({ nodes: sn, edges: se }: any) => {
     setSelNode(sn?.[0] ?? null)
     setSelEdgeId(se?.[0]?.id ?? null)
   }, [])
@@ -490,21 +526,33 @@ function MindCanvas({ boardId, onBoardUpdate }: { boardId: string | null; onBoar
   return (
     <div className="flex flex-col h-full">
       {/* Toolbar */}
-      <div className="flex items-center gap-2 px-4 py-2 bg-white border-b border-gray-100 flex-shrink-0 flex-wrap">
-        <div className="flex gap-1">
-          <button onClick={undo} title="Ctrl+Z" className="p-2 rounded-xl hover:bg-gray-100 text-gray-500"><Undo2 className="h-4 w-4" /></button>
-          <button onClick={redo} title="Ctrl+Y" className="p-2 rounded-xl hover:bg-gray-100 text-gray-500"><Redo2 className="h-4 w-4" /></button>
-        </div>
-        <div className="h-5 w-px bg-gray-200" />
-        {EDGE_TYPES.map(et => (
+      <div className="flex items-center gap-1.5 px-4 py-2 bg-white border-b border-gray-100 flex-shrink-0 flex-wrap">
+        <button onClick={() => {
+          if (histIdx.current <= 0) return
+          histIdx.current--
+          const s = hist.current[histIdx.current]
+          setNodes(wire(s.nodes)); setEdges(s.edges)
+        }} title="Ctrl+Z" className="p-2 rounded-xl hover:bg-gray-100 text-gray-500">
+          <Undo2 className="h-4 w-4" />
+        </button>
+        <button onClick={() => {
+          if (histIdx.current >= hist.current.length - 1) return
+          histIdx.current++
+          const s = hist.current[histIdx.current]
+          setNodes(wire(s.nodes)); setEdges(s.edges)
+        }} title="Ctrl+Y" className="p-2 rounded-xl hover:bg-gray-100 text-gray-500">
+          <Redo2 className="h-4 w-4" />
+        </button>
+        <div className="h-5 w-px bg-gray-200 mx-1" />
+        {ETYPES.map(et => (
           <button key={et.id} onClick={() => setEdgeStyle(et.id)}
             className={`px-2.5 py-1.5 rounded-xl text-xs font-medium transition-colors ${
               edgeStyle === et.id ? "bg-gray-900 text-white" : "text-gray-500 hover:bg-gray-100"
             }`}>{et.label}</button>
         ))}
-        <div className="h-5 w-px bg-gray-200" />
+        <div className="h-5 w-px bg-gray-200 mx-1" />
         <button onClick={autoLayout} className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium text-gray-600 hover:bg-gray-100">
-          <LayoutGrid className="h-3.5 w-3.5" /> Auto layout
+          <LayoutGrid className="h-3.5 w-3.5" /> Layout
         </button>
         <button onClick={() => fitView({ padding: 0.25 })} className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium text-gray-600 hover:bg-gray-100">
           <AlignCenter className="h-3.5 w-3.5" /> Fit
@@ -518,7 +566,7 @@ function MindCanvas({ boardId, onBoardUpdate }: { boardId: string | null; onBoar
         <button onClick={addRoot} className="flex items-center gap-1.5 px-3 py-1.5 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 rounded-xl text-xs font-medium">
           <Plus className="h-3.5 w-3.5" /> Санаа нэмэх
         </button>
-        <button onClick={save} disabled={saving}
+        <button onClick={handleSave} disabled={saving}
           className={`flex items-center gap-1.5 px-4 py-1.5 rounded-xl text-xs font-medium transition-all ${saved ? "bg-emerald-500 text-white" : "bg-gray-900 hover:bg-gray-700 text-white"}`}>
           {saving ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : saved ? <CheckCircle2 className="h-3.5 w-3.5" /> : <Save className="h-3.5 w-3.5" />}
           {saved ? "Хадгалагдлаа!" : "Хадгалах"}
@@ -526,7 +574,7 @@ function MindCanvas({ boardId, onBoardUpdate }: { boardId: string | null; onBoar
       </div>
 
       <div className="flex flex-1 min-h-0">
-        {/* Canvas */}
+        {/* ReactFlow canvas */}
         <div className="flex-1 relative">
           {loading ? (
             <div className="flex items-center justify-center h-full text-gray-400">
@@ -537,7 +585,7 @@ function MindCanvas({ boardId, onBoardUpdate }: { boardId: string | null; onBoar
               nodes={nodes} edges={edges}
               onNodesChange={onNodesChange} onEdgesChange={onEdgesChange}
               onConnect={onConnect} nodeTypes={nodeTypes}
-              onSelectionChange={selChange}
+              onSelectionChange={onSelChange}
               onNodeContextMenu={(e, n) => { e.preventDefault(); setCtxMenu({ x: e.clientX, y: e.clientY, nodeId: n.id }) }}
               onEdgeContextMenu={(e, ed) => { e.preventDefault(); setCtxMenu({ x: e.clientX, y: e.clientY, edgeId: ed.id }) }}
               onPaneClick={() => { setCtxMenu(null); setSelNode(null); setSelEdgeId(null) }}
@@ -549,8 +597,9 @@ function MindCanvas({ boardId, onBoardUpdate }: { boardId: string | null; onBoar
             >
               <Background color="#e2e8f0" gap={24} size={1} />
               <Controls style={{ background: "white", border: "1px solid #e2e8f0", borderRadius: 14, boxShadow: "0 2px 10px rgba(0,0,0,0.07)" }} />
-              <MiniMap nodeColor={n => getTheme((n.data?.theme as string) ?? "indigo").line}
-                style={{ background: "white", border: "1px solid #e2e8f0", borderRadius: 14 }} zoomable pannable />
+              <MiniMap nodeColor={n => T((n.data?.theme as string) ?? "indigo").line}
+                style={{ background: "white", border: "1px solid #e2e8f0", borderRadius: 14 }}
+                zoomable pannable />
 
               {nodes.length === 0 && (
                 <Panel position="top-center">
@@ -567,20 +616,19 @@ function MindCanvas({ boardId, onBoardUpdate }: { boardId: string | null; onBoar
             </ReactFlow>
           )}
 
-          {/* Hint */}
           <div className="absolute bottom-3 left-1/2 -translate-x-1/2 flex items-center gap-3 bg-white/90 backdrop-blur-sm rounded-2xl px-4 py-2 shadow-sm border border-gray-100 text-xs text-gray-400 pointer-events-none whitespace-nowrap">
-            <span>Hover → <b className="text-gray-500">+</b> child</span>
+            <span>Hover → <b className="text-gray-500">+</b></span>
             <span><b className="text-gray-500">Tab</b> child</span>
             <span>Давхар дарж засах</span>
             <span><b className="text-gray-500">Del</b> устгах</span>
-            <span><b className="text-gray-500">Ctrl+Z</b> буцаах</span>
+            <span><b className="text-gray-500">Ctrl+Z/Y</b></span>
           </div>
         </div>
 
-        {/* Right panel */}
+        {/* Properties panel */}
         {(selNode || selEdgeId) && (
           <div className="w-60 bg-white border-l border-gray-100 flex flex-col overflow-y-auto flex-shrink-0">
-            <div className="p-4 border-b border-gray-100 flex items-center justify-between">
+            <div className="p-4 border-b border-gray-100 flex items-center justify-between flex-shrink-0">
               <div className="flex items-center gap-2">
                 <Settings2 className="h-4 w-4 text-gray-400" />
                 <span className="text-sm font-semibold text-gray-700">{selNode ? "Node" : "Холболт"}</span>
@@ -596,22 +644,22 @@ function MindCanvas({ boardId, onBoardUpdate }: { boardId: string | null; onBoar
                   <label className="block text-xs font-medium text-gray-500 mb-1.5">Гарчиг</label>
                   <input key={selNode.id} type="text" defaultValue={selNode.data.label as string}
                     onBlur={e => updateNode("label", e.target.value)}
-                    onKeyDown={e => { if (e.key === "Enter") (e.target as HTMLInputElement).blur() }}
+                    onKeyDown={e => e.key === "Enter" && (e.target as HTMLInputElement).blur()}
                     className="w-full text-sm border border-gray-200 rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-300" />
                 </div>
                 <div>
                   <label className="block text-xs font-medium text-gray-500 mb-1.5">Тэмдэглэл</label>
-                  <textarea key={`note_${selNode.id}`} defaultValue={selNode.data.note as string}
-                    onBlur={e => updateNode("note", e.target.value)} rows={2}
-                    placeholder="Нэмэлт тайлбар..."
+                  <textarea key={`note_${selNode.id}`} defaultValue={selNode.data.note as string ?? ""}
+                    onBlur={e => updateNode("note", e.target.value)}
+                    rows={2} placeholder="Нэмэлт тайлбар..."
                     className="w-full text-sm border border-gray-200 rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-300 resize-none" />
                 </div>
                 <div>
                   <label className="block text-xs font-medium text-gray-500 mb-1.5">Хэлбэр</label>
                   <div className="grid grid-cols-5 gap-1">
                     {SHAPES.map(s => (
-                      <button key={s.id} onClick={() => updateNode("shape", s.id)} title={s.label}
-                        className={`py-1.5 rounded-lg text-base transition-colors border ${
+                      <button key={s.id} onClick={() => updateNode("shape", s.id)}
+                        className={`py-1.5 rounded-lg text-base border transition-colors ${
                           (selNode.data.shape ?? "card") === s.id ? "bg-gray-900 text-white border-gray-900" : "border-gray-200 hover:bg-gray-50 text-gray-600"
                         }`}>{s.icon}</button>
                     ))}
@@ -662,7 +710,7 @@ function MindCanvas({ boardId, onBoardUpdate }: { boardId: string | null; onBoar
                 <div>
                   <label className="block text-xs font-medium text-gray-500 mb-1.5">Шугамын төрөл</label>
                   <div className="flex flex-col gap-1">
-                    {EDGE_TYPES.map(et => (
+                    {ETYPES.map(et => (
                       <button key={et.id} onClick={() => updateEdge("type", et.id)}
                         className={`px-3 py-2 rounded-xl text-xs font-medium text-left transition-colors ${
                           edges.find(e => e.id === selEdgeId)?.type === et.id ? "bg-gray-900 text-white" : "text-gray-600 hover:bg-gray-50"
@@ -706,89 +754,7 @@ function MindCanvas({ boardId, onBoardUpdate }: { boardId: string | null; onBoar
   )
 }
 
-// ─── Board sidebar ────────────────────────────────────────
-function BoardSidebar({ boards, activeId, onSelect, onCreate, onDelete, onRename, loading }: {
-  boards: BoardInfo[]; activeId: string | null
-  onSelect: (id: string) => void; onCreate: () => void
-  onDelete: (id: string) => void; onRename: (id: string, name: string) => void
-  loading: boolean
-}) {
-  const [search, setSearch] = useState("")
-  const [renamingId, setRenamingId] = useState<string | null>(null)
-  const [renameVal, setRenameVal] = useState("")
-  const filtered = boards.filter(b => b.name.toLowerCase().includes(search.toLowerCase()))
-
-  return (
-    <div className="w-52 bg-white border-r border-gray-100 flex flex-col flex-shrink-0">
-      <div className="px-3 pt-3 pb-2 border-b border-gray-100">
-        <div className="flex items-center justify-between mb-2">
-          <div className="flex items-center gap-1.5">
-            <Layers className="h-3.5 w-3.5 text-gray-400" />
-            <span className="text-[11px] font-semibold text-gray-500 uppercase tracking-wide">Зураглалууд</span>
-          </div>
-          <button onClick={onCreate} className="p-1 rounded-lg hover:bg-indigo-50 text-indigo-500" title="Шинэ">
-            <FilePlus className="h-3.5 w-3.5" />
-          </button>
-        </div>
-        <div className="relative">
-          <Search className="h-3 w-3 text-gray-300 absolute left-2.5 top-2.5" />
-          <input type="text" placeholder="Хайх..." value={search} onChange={e => setSearch(e.target.value)}
-            className="w-full text-[11px] pl-7 pr-2 py-1.5 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-200 bg-gray-50" />
-        </div>
-      </div>
-
-      <div className="flex-1 overflow-y-auto py-1.5">
-        {loading ? (
-          <div className="flex justify-center py-6"><Loader2 className="h-5 w-5 animate-spin text-gray-300" /></div>
-        ) : filtered.length === 0 ? (
-          <p className="text-center py-6 text-[11px] text-gray-300">Байхгүй</p>
-        ) : filtered.map(b => (
-          <div key={b._id} className={`group mx-1.5 mb-0.5 rounded-xl transition-colors ${activeId === b._id ? "bg-indigo-50" : "hover:bg-gray-50"}`}>
-            {renamingId === b._id ? (
-              <div className="px-2.5 py-2">
-                <input autoFocus value={renameVal} onChange={e => setRenameVal(e.target.value)}
-                  onBlur={() => { onRename(b._id, renameVal); setRenamingId(null) }}
-                  onKeyDown={e => {
-                    if (e.key === "Enter") { onRename(b._id, renameVal); setRenamingId(null) }
-                    if (e.key === "Escape") setRenamingId(null)
-                  }}
-                  className="w-full text-[11px] border border-indigo-300 rounded-lg px-2 py-1 focus:outline-none" />
-              </div>
-            ) : (
-              <button className="w-full text-left px-2.5 py-2.5" onClick={() => onSelect(b._id)}>
-                <div className="flex items-start justify-between gap-1">
-                  <div className="flex-1 min-w-0">
-                    <p className={`text-[11px] font-medium truncate ${activeId === b._id ? "text-indigo-700" : "text-gray-700"}`}>{b.name}</p>
-                    <p className="text-[9px] text-gray-400 mt-0.5">{b.nodeCount} node</p>
-                  </div>
-                  <div className="flex gap-0.5 opacity-0 group-hover:opacity-100 transition-opacity flex-shrink-0 mt-0.5">
-                    <button onClick={e => { e.stopPropagation(); setRenamingId(b._id); setRenameVal(b.name) }}
-                      className="p-1 rounded hover:bg-white text-gray-400 hover:text-gray-600">
-                      <Pencil className="h-2.5 w-2.5" />
-                    </button>
-                    <button onClick={e => { e.stopPropagation(); if (confirm(`"${b.name}" устгах уу?`)) onDelete(b._id) }}
-                      className="p-1 rounded hover:bg-rose-50 text-gray-400 hover:text-rose-500">
-                      <Trash2 className="h-2.5 w-2.5" />
-                    </button>
-                  </div>
-                </div>
-              </button>
-            )}
-          </div>
-        ))}
-      </div>
-
-      <div className="p-2.5 border-t border-gray-100">
-        <button onClick={onCreate}
-          className="w-full flex items-center justify-center gap-1.5 py-2 rounded-xl text-[11px] font-medium text-indigo-600 bg-indigo-50 hover:bg-indigo-100 transition-colors">
-          <Plus className="h-3 w-3" /> Шинэ зураглал
-        </button>
-      </div>
-    </div>
-  )
-}
-
-// ─── Root ─────────────────────────────────────────────────
+// ── Root ────────────────────────────────────────────────
 function Inner() {
   const [boards, setBoards] = useState<BoardInfo[]>([])
   const [activeId, setActiveId] = useState<string | null>(null)
@@ -796,17 +762,21 @@ function Inner() {
   const [boardsLoading, setBoardsLoading] = useState(true)
   const [leftOpen, setLeftOpen] = useState(true)
 
-  const fetchBoards = async () => {
-    const r = await fetch("/api/admin/personal/flow", { credentials: "include" })
-    const d = await r.json()
-    const list: BoardInfo[] = d.boards ?? []
-    setBoards(list)
-    setBoardsLoading(false)
-    if (list.length > 0 && !activeId) {
-      setActiveId(list[0]._id); setActiveName(list[0].name)
-    }
-  }
-  useEffect(() => { fetchBoards() }, [])
+  const fetchBoards = useCallback(async () => {
+    try {
+      const r = await fetch("/api/admin/personal/flow", { credentials: "include" })
+      const d = await r.json()
+      const list: BoardInfo[] = d.boards ?? []
+      setBoards(list)
+      if (list.length > 0) {
+        setActiveId(id => id ?? list[0]._id)
+        setActiveName(name => name || list[0].name)
+      }
+    } catch(e) { console.error(e) }
+    finally { setBoardsLoading(false) }
+  }, [])
+
+  useEffect(() => { fetchBoards() }, [fetchBoards])
 
   const handleCreate = async () => {
     const r = await fetch("/api/admin/personal/flow", {
@@ -838,7 +808,6 @@ function Inner() {
 
   return (
     <div style={{ height: "100vh" }} className="flex flex-col bg-gray-50">
-      {/* Top header */}
       <div className="bg-gradient-to-r from-[#1a1f36] to-[#23294a] px-5 py-3 flex items-center gap-3 flex-shrink-0 border-b border-white/5">
         <Link href="/admin/personal" className="flex items-center gap-1.5 text-slate-400 hover:text-white text-sm transition-colors">
           <ChevronLeft className="h-4 w-4" />
@@ -862,9 +831,10 @@ function Inner() {
             loading={boardsLoading} />
         )}
         <div className="flex-1 min-w-0">
-          <MindCanvas boardId={activeId} onBoardUpdate={(ns) => {
-            setBoards(prev => prev.map(b => b._id === activeId ? { ...b, nodeCount: ns.length, updatedAt: new Date().toISOString() } : b))
-          }} />
+          <MindCanvas boardId={activeId}
+            onBoardUpdate={ns => setBoards(prev => prev.map(b =>
+              b._id === activeId ? { ...b, nodeCount: ns.length, updatedAt: new Date().toISOString() } : b
+            ))} />
         </div>
       </div>
     </div>
