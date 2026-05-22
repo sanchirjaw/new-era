@@ -50,7 +50,18 @@ function MindNode({ id, data, selected }: { id: string; data: any; selected: boo
   const t = T(data.theme ?? "indigo")
   const shape = data.shape ?? "card"
   const isRoot = !!data.isRoot
-  const hs = { background: "transparent", border: "none", width: 10, height: 10, zIndex: 5 }
+  // Invisible large hit area for target handles
+  const ht = { background: "transparent", border: "none", width: 16, height: 16, zIndex: 5 }
+  // Visible colored dot for source handles
+  const hs = {
+    width: 10, height: 10, zIndex: 10,
+    background: t.border, border: "2px solid white",
+    borderRadius: "50%",
+    boxShadow: `0 0 0 2px ${t.line}55`,
+    cursor: "crosshair",
+    opacity: 0,
+    transition: "opacity 0.15s, transform 0.15s",
+  }
 
   const startEdit = (e: React.MouseEvent) => {
     e.stopPropagation()
@@ -71,10 +82,10 @@ function MindNode({ id, data, selected }: { id: string; data: any; selected: boo
 
   return (
     <div style={{ position: "relative" }}>
-      <Handle type="target" position={Position.Top}    style={hs} />
-      <Handle type="target" position={Position.Left}   style={hs} />
-      <Handle type="target" position={Position.Bottom} style={hs} />
-      <Handle type="target" position={Position.Right}  style={hs} />
+      <Handle type="target" position={Position.Top}    style={ht} />
+      <Handle type="target" position={Position.Left}   style={ht} />
+      <Handle type="target" position={Position.Bottom} style={ht} />
+      <Handle type="target" position={Position.Right}  style={ht} />
 
       <div onDoubleClick={startEdit} style={{
         background: t.bg,
@@ -109,10 +120,10 @@ function MindNode({ id, data, selected }: { id: string; data: any; selected: boo
         )}
       </div>
 
-      <Handle type="source" position={Position.Right}  id="r" style={{ ...hs, right: -5 }} />
-      <Handle type="source" position={Position.Bottom} id="b" style={{ ...hs, bottom: -5 }} />
-      <Handle type="source" position={Position.Left}   id="l" style={{ ...hs, left: -5 }} />
-      <Handle type="source" position={Position.Top}    id="t" style={{ ...hs, top: -5 }} />
+      <Handle type="source" position={Position.Right}  id="r" className="mind-handle" style={hs} />
+      <Handle type="source" position={Position.Bottom} id="b" className="mind-handle" style={hs} />
+      <Handle type="source" position={Position.Left}   id="l" className="mind-handle" style={hs} />
+      <Handle type="source" position={Position.Top}    id="t" className="mind-handle" style={hs} />
 
       <button className="mind-add-btn" onMouseDown={e => { e.stopPropagation(); data.onAddChild?.(id) }}
         style={{
@@ -743,11 +754,29 @@ function MindCanvas({ boardId, onBoardUpdate }: {
       )}
 
       <style>{`
+        /* + button */
         .react-flow__node:hover .mind-add-btn { opacity: 1 !important; }
-        .react-flow__node-mind .react-flow__handle { opacity: 0; transition: opacity 0.15s; }
-        .react-flow__node-mind:hover .react-flow__handle,
-        .react-flow__node-mind.selected .react-flow__handle { opacity: 0.8; }
+
+        /* Source handles: show on hover as colored dots */
+        .react-flow__node-mind .mind-handle { opacity: 0 !important; }
+        .react-flow__node-mind:hover .mind-handle { opacity: 1 !important; transform: scale(1.2); }
+        .react-flow__node-mind.selected .mind-handle { opacity: 1 !important; }
+
+        /* Connection line while dragging */
+        .react-flow__connection-path { stroke: #818cf8 !important; stroke-width: 2.5 !important; }
+        .react-flow__connectionline { stroke: #818cf8 !important; stroke-width: 2.5 !important; }
+
+        /* Target handles: large invisible hit area */
+        .react-flow__node-mind .react-flow__handle-target { opacity: 0 !important; }
+
+        /* Highlight target on drag-over */
+        .react-flow__node-mind.connecting .react-flow__handle-target { opacity: 0.5 !important; }
+
+        /* Selected edges */
         .react-flow__edge.selected .react-flow__edge-path { stroke-width: 4 !important; }
+
+        /* Cursor while connecting */
+        .react-flow__pane.connecting { cursor: crosshair !important; }
       `}</style>
     </div>
   )
