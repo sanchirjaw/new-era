@@ -9,7 +9,6 @@ import {
   type Node, type Edge, type Connection, type NodeTypes,
   Handle, Position, Panel,
 } from "@xyflow/react"
-import "@xyflow/react/dist/style.css"
 import {
   ChevronLeft, Plus, Save, Trash2, Brain, CheckCircle2, Loader2,
   LayoutGrid, Undo2, Redo2, AlignCenter, Settings2, X,
