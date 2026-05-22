@@ -12,7 +12,7 @@ import {
 import {
   ChevronLeft, Plus, Save, Trash2, Brain, CheckCircle2, Loader2,
   LayoutGrid, Undo2, Redo2, AlignCenter, Settings2, X,
-  Pencil, Copy, Layers, FilePlus, Search,
+  Pencil, Copy, Layers, FilePlus, Search, ImageIcon,
 } from "lucide-react"
 
 // ── Themes ─────────────────────────────────────────────
@@ -91,33 +91,46 @@ function MindNode({ id, data, selected }: { id: string; data: any; selected: boo
         background: t.bg,
         border: `${selected ? 2.5 : isRoot ? 2 : 1.5}px solid ${t.border}`,
         borderRadius: radius,
-        padding: `${isRoot ? 14 : 10}px ${padH}px`,
-        minWidth: isRoot ? 150 : 110, maxWidth: 230,
+        padding: 0,
+        minWidth: isRoot ? 160 : 120, maxWidth: 240,
+        overflow: "hidden",
         boxShadow: selected
           ? `0 0 0 3px ${t.line}44, 0 6px 20px ${t.line}33`
           : isRoot ? `0 4px 20px ${t.line}44` : "0 2px 10px rgba(0,0,0,0.07)",
         cursor: "default", userSelect: "none" as const, transition: "box-shadow 0.15s",
       }}>
-        {isRoot && (
-          <div style={{ width: 8, height: 8, borderRadius: "50%", background: t.border, marginBottom: 6 }} />
+        {/* Image */}
+        {data.image && (
+          <div style={{ width: "100%", maxHeight: 140, overflow: "hidden" }}>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={data.image} alt=""
+              style={{ width: "100%", height: 120, objectFit: "cover", display: "block" }} />
+          </div>
         )}
-        {editing ? (
-          <input ref={ref} value={val} onChange={e => setVal(e.target.value)}
-            onBlur={endEdit} onKeyDown={e => e.key === "Enter" && endEdit()}
-            style={{ background: "transparent", border: "none", outline: "none",
-              fontSize: isRoot ? 14 : 12, fontWeight: isRoot ? 800 : 600,
-              color: t.text, width: "100%", padding: 0 }} />
-        ) : (
-          <p style={{ fontSize: isRoot ? 14 : 12, fontWeight: isRoot ? 800 : 600,
-            color: t.text, margin: 0, lineHeight: 1.3 }}>
-            {data.label || "..."}
-          </p>
-        )}
-        {data.note && !editing && (
-          <p style={{ fontSize: 10, color: t.text, opacity: 0.55, marginTop: 4, lineHeight: 1.4 }}>
-            {data.note}
-          </p>
-        )}
+
+        {/* Content */}
+        <div style={{ padding: `${isRoot ? 12 : 9}px ${padH}px` }}>
+          {isRoot && !data.image && (
+            <div style={{ width: 8, height: 8, borderRadius: "50%", background: t.border, marginBottom: 6 }} />
+          )}
+          {editing ? (
+            <input ref={ref} value={val} onChange={e => setVal(e.target.value)}
+              onBlur={endEdit} onKeyDown={e => e.key === "Enter" && endEdit()}
+              style={{ background: "transparent", border: "none", outline: "none",
+                fontSize: isRoot ? 14 : 12, fontWeight: isRoot ? 800 : 600,
+                color: t.text, width: "100%", padding: 0 }} />
+          ) : (
+            <p style={{ fontSize: isRoot ? 14 : 12, fontWeight: isRoot ? 800 : 600,
+              color: t.text, margin: 0, lineHeight: 1.3 }}>
+              {data.label || "..."}
+            </p>
+          )}
+          {data.note && !editing && (
+            <p style={{ fontSize: 10, color: t.text, opacity: 0.55, marginTop: 4, lineHeight: 1.4 }}>
+              {data.note}
+            </p>
+          )}
+        </div>
       </div>
 
       <Handle type="source" position={Position.Right}  id="r" className="mind-handle" style={hs} />
@@ -650,6 +663,39 @@ function MindCanvas({ boardId, onBoardUpdate }: {
 
             {selNode && (
               <div className="p-4 space-y-4">
+                {/* Image upload */}
+                <div>
+                  <label className="block text-xs font-medium text-gray-500 mb-1.5">Зураг</label>
+                  {selNode.data.image ? (
+                    <div className="relative rounded-xl overflow-hidden border border-gray-200">
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img src={selNode.data.image as string} alt=""
+                        className="w-full h-28 object-cover" />
+                      <button
+                        onClick={() => updateNode("image", "")}
+                        className="absolute top-1.5 right-1.5 w-6 h-6 bg-black/50 hover:bg-black/70 text-white rounded-full flex items-center justify-center transition-colors">
+                        <X className="h-3 w-3" />
+                      </button>
+                    </div>
+                  ) : (
+                    <label className="flex flex-col items-center justify-center gap-1.5 border-2 border-dashed border-gray-200 rounded-xl p-4 cursor-pointer hover:border-indigo-300 hover:bg-indigo-50/50 transition-colors">
+                      <div className="w-8 h-8 bg-gray-100 rounded-xl flex items-center justify-center">
+                        <ImageIcon className="h-4 w-4 text-gray-400" />
+                      </div>
+                      <span className="text-xs text-gray-400">Зураг оруулах</span>
+                      <span className="text-[10px] text-gray-300">JPG, PNG, GIF, WebP</span>
+                      <input type="file" accept="image/*" className="hidden"
+                        onChange={e => {
+                          const file = e.target.files?.[0]
+                          if (!file) return
+                          const reader = new FileReader()
+                          reader.onload = ev => updateNode("image", ev.target?.result as string)
+                          reader.readAsDataURL(file)
+                        }} />
+                    </label>
+                  )}
+                </div>
+
                 <div>
                   <label className="block text-xs font-medium text-gray-500 mb-1.5">Гарчиг</label>
                   <input key={selNode.id} type="text" defaultValue={selNode.data.label as string}
