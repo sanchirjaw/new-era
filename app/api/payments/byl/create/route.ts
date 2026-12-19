@@ -118,7 +118,7 @@ export async function POST(request: NextRequest) {
       })
     } else {
       // Create Byl invoice
-      const description = `New Era - ${course.title}`
+      const description = `NeraV2 - ${course.title}`
       const bylInvoice = await bylService.createInvoice(course.price, description)
 
       // Create payment record

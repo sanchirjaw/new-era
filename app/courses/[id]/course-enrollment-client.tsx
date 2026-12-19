@@ -2,7 +2,6 @@
 
 import { useEffect, useState } from "react"
 import { useSearchParams } from "next/navigation"
-import { Button } from "@/components/ui/button"
 import { ShoppingCart, UserPlus, Play, Loader2 } from "lucide-react"
 import Link from "next/link"
 import { useAuth } from "@/lib/hooks/useAuth"
@@ -132,19 +131,13 @@ export function CourseEnrollmentClient({ course }: CourseEnrollmentClientProps) 
     const getEnrollmentButton = () => {
         if (checkingPayment) {
             return (
-                <div className="space-y-3">
-                    <div className="text-center p-4 bg-blue-50 dark:bg-blue-900/20 rounded-lg border border-blue-200 dark:border-blue-800">
-                        <Loader2 className="w-6 h-6 animate-spin mx-auto mb-2 text-blue-600" />
-                        <div className="text-blue-600 dark:text-blue-400 font-medium mb-2">
-                            Төлбөр шалгаж байна...
-                        </div>
-                        <p className="text-sm text-blue-600/80 dark:text-blue-400/80">
-                            Төлбөр баталгаажуулж хичээлд бүртгэж байна. Энэ нь хэдхэн секунд үргэлжилнэ.
-                        </p>
-                        <div className="mt-3 text-xs text-blue-500 dark:text-blue-300">
-                            Хуудсыг хаахгүй байна уу...
-                        </div>
-                    </div>
+                <div className="rounded-xl border border-line bg-void-3 p-4 text-center" role="status">
+                    <Loader2 className="mx-auto mb-2 h-6 w-6 animate-spin text-mint" />
+                    <p className="font-semibold text-offwhite">Төлбөр шалгаж байна...</p>
+                    <p className="mt-1 text-sm text-grey">
+                        Төлбөр баталгаажуулж хичээлд бүртгэж байна. Энэ нь хэдхэн секунд үргэлжилнэ.
+                    </p>
+                    <p className="mt-2 text-xs text-muted-foreground">Хуудсыг хаахгүй байна уу...</p>
                 </div>
             )
         }
@@ -152,17 +145,16 @@ export function CourseEnrollmentClient({ course }: CourseEnrollmentClientProps) 
         if (!isLoggedIn) {
             return (
                 <div className="space-y-3">
-                    <Button asChild className="w-full bg-orange-600 hover:bg-orange-700">
-                        <Link href="/register">
-                            <UserPlus className="w-4 h-4 mr-2" />
-                            Бүртгүүлэх
-                        </Link>
-                    </Button>
-                    <Button asChild variant="outline" className="w-full">
-                        <Link href="/login">
+                    <Link href="/register" className="ne-btn-primary w-full py-4 text-[17px]">
+                        <UserPlus className="h-5 w-5" />
+                        Бүртгүүлээд элсэх
+                    </Link>
+                    <p className="text-center text-sm text-grey">
+                        Бүртгэлтэй юу?{" "}
+                        <Link href="/login" className="font-semibold text-offwhite underline decoration-line hover:decoration-mint">
                             Нэвтрэх
                         </Link>
-                    </Button>
+                    </p>
                 </div>
             )
         }
@@ -170,49 +162,30 @@ export function CourseEnrollmentClient({ course }: CourseEnrollmentClientProps) 
         if (isEnrolled) {
             return (
                 <div className="space-y-3">
-                    <div className="text-center p-4 bg-green-50 dark:bg-green-900/20 rounded-lg border border-green-200 dark:border-green-800">
-                        <div className="text-green-600 dark:text-green-400 font-medium mb-2">
-                            ✅ Та энэ хичээлд элссэн байна
-                        </div>
-                        <p className="text-sm text-green-600/80 dark:text-green-400/80">
-                            Хичээлээ үргэлжлүүлэхийн тулд доорх товчийг дарна уу
-                        </p>
-                    </div>
-                    <Button asChild className="w-full bg-green-600 hover:bg-green-700">
-                        <Link href={`/courses/${course._id}/learn`}>
-                            <Play className="w-4 h-4 mr-2" />
-                            Хичээл үзэх
-                        </Link>
-                    </Button>
+                    <p className="flex items-center gap-2 text-[15px] font-semibold text-mint">
+                        <span className="flex h-5 w-5 items-center justify-center rounded-full bg-mint text-void">✓</span>
+                        Та энэ хичээлд элссэн байна
+                    </p>
+                    <Link href={`/courses/${course._id}/learn`} className="ne-btn-primary w-full py-4 text-[17px]">
+                        <Play className="h-5 w-5" />
+                        Хичээл үзэх
+                    </Link>
                 </div>
             )
         }
 
         return (
             <div className="space-y-3">
+                <button className="ne-btn-primary w-full py-4 text-[17px]" onClick={() => setShowPaymentModal(true)}>
+                    <ShoppingCart className="h-5 w-5" />
+                    Сургалтад элсэх — {(course?.price || 0).toLocaleString("en-US")}₮
+                </button>
                 {freePreviewMinutes > 0 && (
-                    <Button asChild variant="outline" className="w-full">
-                        <Link href={`/courses/${course._id}/learn`}>
-                            <Play className="w-4 h-4 mr-2" />
-                            Эхний {freePreviewMinutes} минут үнэгүй үзэх
-                        </Link>
-                    </Button>
+                    <Link href={`/courses/${course._id}/learn`} className="ne-btn-ghost w-full">
+                        <Play className="h-4 w-4" />
+                        Эхний {freePreviewMinutes} минут үнэгүй үзэх
+                    </Link>
                 )}
-                <div className="text-center p-4 bg-red-50 dark:bg-red-900/20 rounded-lg border border-red-200 dark:border-red-800">
-                    <div className="text-red-600 dark:text-red-400 font-medium mb-2">
-                        🎓 Сургалтад элсэх шаардлагатай
-                    </div>
-                    <p className="text-sm text-red-600/80 dark:text-red-400/80">
-                        Энэ хичээлийг үзэхийн тулд худалдаж авна уу
-                    </p>
-                </div>
-                <Button
-                    className="w-full bg-red-600 hover:bg-red-700"
-                    onClick={() => setShowPaymentModal(true)}
-                >
-                    <ShoppingCart className="w-4 h-4 mr-2" />
-                    Сургалтад элсэх — ₮{course?.price?.toLocaleString() || "0"}
-                </Button>
             </div>
         )
     }
@@ -220,8 +193,7 @@ export function CourseEnrollmentClient({ course }: CourseEnrollmentClientProps) 
     if (authLoading) {
         return (
             <div className="space-y-3">
-                <div className="w-full h-12 bg-muted animate-pulse rounded"></div>
-                <div className="w-full h-12 bg-muted animate-pulse rounded"></div>
+                <div className="h-14 w-full animate-pulse rounded-xl bg-void-3"></div>
             </div>
         )
     }

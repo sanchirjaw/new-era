@@ -49,31 +49,25 @@ export function InAppBrowserDetector() {
   }
 
   return (
-    <div className="fixed inset-0 z-[9999] flex flex-col items-center justify-center bg-black/80 px-6 text-center">
-      <div className="w-full max-w-sm rounded-2xl bg-white p-6 shadow-2xl">
-        <div className="mb-3 text-4xl">🌐</div>
-        <h2 className="mb-2 text-lg font-bold text-gray-900">
+    <div className="fixed inset-0 z-[9999] flex flex-col items-center justify-center bg-void/85 px-6 text-center backdrop-blur-sm">
+      <div className="w-full max-w-sm rounded-2xl border border-line bg-void-2 p-6 shadow-2xl">
+        <span className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-[11px] bg-mint font-display text-2xl font-black text-void">N</span>
+        <h2 className="mb-2 font-display text-xl font-bold text-offwhite">
           Браузерт нээнэ үү
         </h2>
-        <p className="mb-5 text-sm text-gray-500">
+        <p className="mb-5 text-sm leading-relaxed text-grey">
           Энэ хуудсыг зөв харахын тулд таны утасны браузерт (Safari эсвэл Chrome) нээнэ үү.
         </p>
 
-        <button
-          onClick={handleOpenBrowser}
-          className="mb-3 w-full rounded-xl bg-blue-600 py-3 text-sm font-semibold text-white active:bg-blue-700"
-        >
+        <button onClick={handleOpenBrowser} className="ne-btn-primary mb-3 w-full">
           Браузерт нээх
         </button>
 
-        <button
-          onClick={handleCopy}
-          className="w-full rounded-xl border border-gray-200 py-3 text-sm font-medium text-gray-700 active:bg-gray-50"
-        >
-          {copied ? "✓ Холбоос хуулагдлаа" : "Холбоос хуулах"}
+        <button onClick={handleCopy} className="ne-btn-ghost w-full text-sm">
+          {copied ? "Холбоос хуулагдлаа" : "Холбоос хуулах"}
         </button>
 
-        <p className="mt-4 text-xs text-gray-400">
+        <p className="mt-4 text-xs text-muted-foreground">
           Хуулсны дараа браузерынхаа хаягийн мөрөнд буулгаж нээнэ үү
         </p>
       </div>

@@ -233,7 +233,7 @@ export function PaymentModal({ course, onClose }: PaymentModalProps) {
                     href={checkout.url}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="flex items-center justify-center gap-2 w-full py-3 px-4 rounded-xl bg-primary text-white text-sm font-semibold hover:bg-primary/90 transition-colors"
+                    className="flex items-center justify-center gap-2 w-full py-3 px-4 rounded-xl bg-primary text-primary-foreground text-sm font-semibold hover:bg-primary/90 transition-colors"
                   >
                     <ExternalLink className="w-4 h-4" />
                     QPay хуудас дахин нээх

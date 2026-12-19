@@ -1,445 +1,243 @@
 import Link from "next/link"
+import Image from "next/image"
+import { ArrowRight, Check } from "lucide-react"
 import { Header } from "@/components/header"
 import { Footer } from "@/components/footer"
-import PublicMediaGrid from "@/components/public-media-grid"
-import { Play, Star, Users, Trophy, CheckCircle, ArrowRight } from "lucide-react"
-import type { Course } from "@/lib/types"
-import { getDisplayTitle, getDisplayDescription } from "@/lib/course-utils"
+import { FilmReel } from "@/components/nera/film-reel"
+import { FilmWall } from "@/components/nera/film-wall"
+import { PriceLine, DiscountBadge } from "@/components/nera/price"
+import { Countdown } from "@/components/nera/countdown"
+import { NIcon } from "@/components/nera/icon"
+import { REEL } from "@/lib/films"
+import {
+  AI_COURSE_ID,
+  AI_COURSE_URL,
+  AI_COURSE_ABOUT,
+  LESSONS_NOW,
+  LESSONS_SOON,
+  OFFER,
+  PROMISES,
+  SITE,
+  formatMnt,
+} from "@/lib/site"
 
-const GRAD = "linear-gradient(135deg, #00E5A0 0%, #7B61FF 100%)"
-const GRAD_R = "linear-gradient(135deg, #7B61FF 0%, #00E5A0 100%)"
-
-interface Stats {
-  totalStudents: string
-  averageRating: string
-  completedLessons: string
-}
-interface PlatformFeatures {
-  feature1: { title: string; description: string; icon: string }
-  feature2: { title: string; description: string; icon: string }
-  feature3: { title: string; description: string; icon: string }
-}
-
-export default async function Home() {
-  let courses: Course[] = []
-  let stats: Stats = { totalStudents: "0", averageRating: "4.8", completedLessons: "0" }
-  let features: PlatformFeatures = {
-    feature1: { title: "Хэзээ ч, хаанаас ч", description: "Таны хүссэн цагт, хүссэн газартаас суралцах боломжтой.", icon: "🌍" },
-    feature2: { title: "Чанартай агуулга", description: "Мэргэжлийн багш нартай HD чанартай видео хичээллүүд.", icon: "🎯" },
-    feature3: { title: "Хувийн хөгжил", description: "Таны хурдад тохируулсан сургалт, прогресс хяналт.", icon: "📈" },
-  }
-  let gridLayout: any = null
-
+async function getOffer() {
+  let price = OFFER.price
+  let originalPrice = OFFER.originalPrice
+  let months = OFFER.accessMonths
   try {
     const baseUrl =
       process.env.NEXT_PUBLIC_APP_URL ||
-      (process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` :
-        process.env.NODE_ENV === "production" ? "https://edunewera.mn" : "http://localhost:3000")
+      (process.env.VERCEL_URL
+        ? `https://${process.env.VERCEL_URL}`
+        : process.env.NODE_ENV === "production"
+          ? SITE.url
+          : "http://localhost:3000")
+    const res = await fetch(`${baseUrl}/api/courses/${AI_COURSE_ID}`, { next: { revalidate: 60 } })
+    if (res.ok) {
+      const { course } = await res.json()
+      if (course?.price) price = course.price
+      if (course?.originalPrice) originalPrice = course.originalPrice
+      if (course?.accessDurationMonths) months = course.accessDurationMonths
+    }
+  } catch {
+    // keep the published offer
+  }
+  return { price, originalPrice, months }
+}
 
-    const [coursesRes, statsRes, featuresRes, gridRes] = await Promise.allSettled([
-      fetch(`${baseUrl}/api/courses`, { next: { revalidate: 60 } }),
-      fetch(`${baseUrl}/api/stats`, { next: { revalidate: 300 } }),
-      fetch(`${baseUrl}/api/features`, { next: { revalidate: 3600 } }),
-      fetch(`${baseUrl}/api/media-grid`, { next: { revalidate: 300 } }),
-    ])
-    if (coursesRes.status === "fulfilled" && coursesRes.value.ok) {
-      const d = await coursesRes.value.json(); courses = d.courses || []
-    }
-    if (statsRes.status === "fulfilled" && statsRes.value.ok) {
-      stats = await statsRes.value.json()
-    }
-    if (featuresRes.status === "fulfilled" && featuresRes.value.ok) {
-      const d = await featuresRes.value.json(); if (d.features) features = d.features
-    }
-    if (gridRes.status === "fulfilled" && gridRes.value.ok) {
-      const d = await gridRes.value.json(); if (d.layout?.isPublished) gridLayout = d.layout
-    }
-  } catch (e) { console.error(e) }
-
-  const featuredCourse = courses[0] ?? null
-  const moreCourses = courses.slice(1, 7)
+export default async function Home() {
+  const offer = await getOffer()
 
   return (
-    <div className="min-h-screen bg-background">
-      <Header />
+    <div className="min-h-screen bg-void text-offwhite">
+      <Header overlay />
 
-      {/* ════════════════════════════════════════════════════
-          HERO
-      ════════════════════════════════════════════════════ */}
-      <section className="relative overflow-hidden" style={{ background: "var(--ne-hero-bg)" }}>
-        {/* Orbs */}
-        <div className="pointer-events-none absolute -top-32 -left-32 w-[700px] h-[700px] rounded-full"
-          style={{ background: "radial-gradient(circle, rgba(0,229,160,0.18) 0%, transparent 65%)" }} />
-        <div className="pointer-events-none absolute -bottom-24 -right-24 w-[600px] h-[600px] rounded-full"
-          style={{ background: "radial-gradient(circle, rgba(123,97,255,0.22) 0%, transparent 65%)" }} />
-        {/* subtle grid pattern */}
-        <div className="pointer-events-none absolute inset-0 opacity-[0.03]"
-          style={{ backgroundImage: "repeating-linear-gradient(0deg,#000 0,#000 1px,transparent 0,transparent 50%),repeating-linear-gradient(90deg,#000 0,#000 1px,transparent 0,transparent 50%)", backgroundSize: "40px 40px" }} />
-
-        <div className="relative container mx-auto px-4 sm:px-6 pt-8 pb-12 md:pt-24 md:pb-28">
-
-          {/* ── Mobile: centered ── Desktop: 2-col ── */}
-          <div className="flex flex-col md:flex-row md:items-center md:gap-12 lg:gap-20">
-
-            {/* LEFT — text block */}
-            <div className="flex-1 text-center md:text-left space-y-5 max-w-xl mx-auto md:max-w-none md:mx-0">
-
-              {/* pill badge — desktop only */}
-              <div className="hidden md:inline-flex items-center gap-2 rounded-full px-4 py-1.5 text-sm font-semibold border shadow-sm"
-                style={{ borderColor: "rgba(0,229,160,0.5)", background: "rgba(0,229,160,0.1)", color: "#00c87a" }}>
-                <span className="w-2 h-2 rounded-full bg-[#00E5A0] animate-pulse" />
-                {featuredCourse?.category || "Монголын онлайн сургалт"}
-              </div>
-
-              {/* headline */}
-              <h1 className="text-3xl sm:text-6xl xl:text-7xl font-black tracking-tight leading-[1.05] text-foreground">
-                Чанартай{" "}
-                <span className="bg-clip-text text-transparent" style={{ backgroundImage: GRAD }}>хичээлүүд.</span>
-                <br />
-                <span className="text-foreground/50 text-3xl sm:text-4xl xl:text-5xl font-bold mt-1 block">Хэзээ ч, хаанаас ч.</span>
-              </h1>
-
-              {/* description — desktop only */}
-              <p className="hidden md:block text-base text-muted-foreground max-w-md mx-auto md:mx-0 leading-relaxed">
-                Монголын тэргүүлэх онлайн сургалтын платформ. Мэргэжлийн багш нар, HD видео хичээл, гэрчилгээ.
-              </p>
-
-              {/* CTAs — 1 row on mobile, row on desktop */}
-              <div className="flex flex-row gap-2 justify-center md:justify-start md:gap-3">
-                <a href="/courses" className="ne-btn-primary text-sm md:text-base px-5 md:px-9 py-3 md:py-3.5 flex-1 md:flex-none text-center shadow-lg"
-                  style={{ boxShadow: "0 8px 24px rgba(0,229,160,0.35)" }}>
-                  Хичээлүүд үзэх
-                </a>
-                <a href="/register" className="ne-btn-ghost text-sm md:text-base px-5 md:px-9 py-3 md:py-3.5 flex-1 md:flex-none text-center">
-                  Үнэгүй бүртгүүлэх
-                </a>
-              </div>
-
-              {/* stats row — 1 row on mobile (compact), wrap on desktop */}
-              <div className="flex flex-nowrap gap-2 justify-center md:justify-start md:flex-wrap md:gap-3 pt-1 overflow-x-auto"
-                style={{ scrollbarWidth: "none" }}>
-                {[
-                  { icon: <Users className="w-3 h-3 md:w-4 md:h-4" />, val: stats.totalStudents || "100+", label: "Сурагч" },
-                  { icon: <Star className="w-3 h-3 md:w-4 md:h-4" />, val: stats.averageRating || "4.8/5", label: "Үнэлгээ" },
-                  { icon: <Trophy className="w-3 h-3 md:w-4 md:h-4" />, val: stats.completedLessons || "10,000+", label: "Дуусгасан" },
-                ].map(s => (
-                  <div key={s.label}
-                    className="flex-shrink-0 flex items-center gap-1.5 md:gap-2.5 px-2.5 py-2 md:px-4 md:py-2.5 rounded-xl md:rounded-2xl border backdrop-blur-sm"
-                    style={{ borderColor: "rgba(0,229,160,0.3)", background: "rgba(255,255,255,0.6)" }}>
-                    <span style={{ color: "#00E5A0" }}>{s.icon}</span>
-                    <div>
-                      <p className="text-xs md:text-sm font-black leading-none bg-clip-text text-transparent" style={{ backgroundImage: GRAD }}>{s.val}</p>
-                      <p className="text-[9px] md:text-[10px] text-muted-foreground mt-0.5 leading-none">{s.label}</p>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </div>
-
-            {/* RIGHT — featured course card — larger & elevated */}
-            <div className="mt-12 md:mt-0 md:w-[440px] lg:w-[500px] flex-shrink-0 w-full max-w-lg mx-auto md:max-w-none md:mx-0">
-              {/* glow behind card */}
-              <div className="relative">
-                <div className="absolute -inset-4 rounded-3xl blur-2xl opacity-30"
-                  style={{ background: GRAD }} />
-                {featuredCourse ? (
-                  <div className="relative ne-card overflow-hidden shadow-2xl">
-                    {/* thumbnail — taller */}
-                    <div className="relative aspect-[4/3] bg-muted overflow-hidden">
-                      {featuredCourse.thumbnailUrl ? (
-                        <img src={featuredCourse.thumbnailUrl} alt={featuredCourse.title}
-                          className="w-full h-full object-cover" />
-                      ) : (
-                        <div className="w-full h-full flex items-center justify-center" style={{ background: GRAD }}>
-                          <Play className="w-16 h-16 text-white" />
-                        </div>
-                      )}
-                      {/* play button overlay */}
-                      <div className="absolute inset-0 flex items-center justify-center bg-black/25 opacity-0 hover:opacity-100 transition-opacity duration-300">
-                        <div className="w-16 h-16 rounded-full bg-white/95 flex items-center justify-center shadow-xl">
-                          <Play className="w-7 h-7 text-gray-900 ml-1" />
-                        </div>
-                      </div>
-                      {/* gradient overlay at bottom */}
-                      <div className="absolute bottom-0 inset-x-0 h-20 bg-gradient-to-t from-black/50 to-transparent" />
-                      {/* category badge */}
-                      {featuredCourse.category && (
-                        <span className="absolute top-4 left-4 ne-label text-xs">{featuredCourse.category}</span>
-                      )}
-                      {/* "Онцлох" badge */}
-                      <span className="absolute top-4 right-4 text-xs font-bold text-white bg-white/20 backdrop-blur-sm border border-white/30 rounded-full px-3 py-1">
-                        ⭐ Онцлох
-                      </span>
-                    </div>
-
-                    <div className="p-6">
-                      <h3 className="text-lg font-black text-card-foreground mb-1.5 line-clamp-1">
-                        {getDisplayTitle(featuredCourse.title)}
-                      </h3>
-                      <p className="text-sm text-muted-foreground mb-4 line-clamp-2 leading-relaxed">
-                        {getDisplayDescription(featuredCourse.title, featuredCourse.description || "")}
-                      </p>
-
-                      {/* Access duration info */}
-                      {(featuredCourse as any).accessDurationMonths ? (
-                        <div className="flex items-center gap-2 mb-4 px-3 py-2 rounded-xl text-xs font-semibold"
-                          style={{ background: "rgba(123,97,255,0.08)", color: "#7B61FF", border: "1px solid rgba(123,97,255,0.2)" }}>
-                          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-                            <circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>
-                          </svg>
-                          Хандалтын хугацаа: <strong>{(featuredCourse as any).accessDurationMonths} сар</strong>
-                          <span className="ml-auto opacity-60">Хугацаатай</span>
-                        </div>
-                      ) : (
-                        <div className="flex items-center gap-2 mb-4 px-3 py-2 rounded-xl text-xs font-semibold"
-                          style={{ background: "rgba(0,229,160,0.08)", color: "#00c87a", border: "1px solid rgba(0,229,160,0.2)" }}>
-                          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-                            <path d="M12 8v4l3 3m6-3a9 9 0 1 1-18 0 9 9 0 0 1 18 0z"/>
-                          </svg>
-                          Насан туршдын хандалт
-                          <span className="ml-auto">♾</span>
-                        </div>
-                      )}
-
-                      <div className="flex items-center gap-3 mb-5">
-                        <span className="text-3xl font-black text-orange-500">
-                          ₮{featuredCourse.price?.toLocaleString() || "0"}
-                        </span>
-                        {featuredCourse.originalPrice && featuredCourse.originalPrice > featuredCourse.price && (
-                          <>
-                            <span className="text-sm text-muted-foreground line-through">
-                              ₮{featuredCourse.originalPrice.toLocaleString()}
-                            </span>
-                            <span className="ne-label text-xs">
-                              -{Math.round((1 - featuredCourse.price / featuredCourse.originalPrice) * 100)}%
-                            </span>
-                          </>
-                        )}
-                      </div>
-
-                      <a href={`/courses/${featuredCourse._id}`}
-                        className="ne-btn-primary w-full text-base py-3.5 block text-center font-bold"
-                        style={{ boxShadow: "0 6px 20px rgba(0,229,160,0.4)" }}>
-                        Хичээлд элсэх
-                      </a>
-                    </div>
-                  </div>
-                ) : (
-                  <div className="relative ne-card overflow-hidden animate-pulse">
-                    <div className="aspect-[4/3] bg-muted" />
-                    <div className="p-6 space-y-3">
-                      <div className="h-5 bg-muted rounded w-3/4" />
-                      <div className="h-4 bg-muted rounded w-full" />
-                      <div className="h-4 bg-muted rounded w-2/3" />
-                      <div className="h-9 bg-muted rounded w-1/3" />
-                      <div className="h-12 bg-muted rounded" />
-                    </div>
-                  </div>
-                )}
-              </div>
-            </div>
-
-          </div>
+      {/* ══ 1 · The reel: the films are the first thing anyone sees ══ */}
+      <section className="relative" aria-label="NeraV2 AI Studio">
+        <div className="relative h-[54svh] min-h-[340px] overflow-hidden md:h-[100svh] md:max-h-[1000px] md:min-h-[640px]">
+          <FilmReel
+            slugs={REEL}
+            className="[&_.reel-chapters]:inset-x-4 [&_.reel-chapters]:top-[68px] sm:[&_.reel-chapters]:inset-x-6 md:[&_.reel-chapters]:inset-x-auto md:[&_.reel-chapters]:bottom-10 md:[&_.reel-chapters]:right-10 md:[&_.reel-chapters]:top-auto md:[&_.reel-chapters]:w-[340px] lg:[&_.reel-chapters]:w-[400px]"
+          />
+          {/* scrims: readable text over any frame */}
+          <div className="pointer-events-none absolute inset-0 z-10 bg-gradient-to-t from-void via-void/10 to-void/40 md:via-void/0" />
+          <div className="pointer-events-none absolute inset-0 z-10 hidden bg-gradient-to-r from-void/85 via-void/30 to-transparent md:block" />
         </div>
-      </section>
 
-      {/* ════════════════════════════════════════════════════
-          COURSES GRID
-      ════════════════════════════════════════════════════ */}
-      {moreCourses.length > 0 && (
-        <section className="py-14 md:py-20 bg-background">
-          <div className="container mx-auto px-4 sm:px-6 max-w-6xl">
-
-            {/* section header */}
-            <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4 mb-10">
-              <div>
-                <p className="text-xs font-bold uppercase tracking-widest mb-2" style={{ color: "#00E5A0" }}>Хичээлүүд</p>
-                <h2 className="text-2xl sm:text-3xl lg:text-4xl font-black text-foreground leading-tight">
-                  Шилдэг{" "}
-                  <span className="bg-clip-text text-transparent" style={{ backgroundImage: GRAD }}>хичээлүүд</span>
-                </h2>
-              </div>
-              <a href="/courses" className="ne-btn-ghost text-sm px-5 py-2 self-start sm:self-auto whitespace-nowrap flex items-center gap-1.5">
-                Бүгдийг харах <ArrowRight className="w-4 h-4" />
-              </a>
-            </div>
-
-            {/* ── mobile: horizontal scroll carousel / desktop: grid ── */}
-            {/* mobile scroll wrapper */}
-            <div className="sm:hidden -mx-4 px-4">
-              <div className="flex gap-4 overflow-x-auto snap-x snap-mandatory pb-4 scroll-smooth"
-                style={{ scrollbarWidth: "none", msOverflowStyle: "none" }}>
-                {moreCourses.map(course => (
-                  <Link key={course._id} href={`/courses/${course._id}`}
-                    className="ne-card flex-none w-[78vw] max-w-[300px] overflow-hidden group flex flex-col snap-start">
-                    <div className="relative aspect-[16/9] overflow-hidden bg-muted">
-                      {course.thumbnailUrl ? (
-                        <img src={course.thumbnailUrl} alt={course.title}
-                          className="w-full h-full object-cover" />
-                      ) : (
-                        <div className="w-full h-full flex items-center justify-center" style={{ background: GRAD }}>
-                          <Play className="w-8 h-8 text-white" />
-                        </div>
-                      )}
-                      {course.category && (
-                        <span className="absolute top-2 left-2 ne-label text-xs">{course.category}</span>
-                      )}
-                    </div>
-                    <div className="p-4 flex flex-col flex-1">
-                      <h3 className="font-bold text-sm text-card-foreground line-clamp-2 mb-1 flex-1">
-                        {getDisplayTitle(course.title)}
-                      </h3>
-                      <div className="flex items-center justify-between pt-3 border-t border-border mt-auto">
-                        <span className="font-black text-orange-500 text-sm">₮{course.price?.toLocaleString()}</span>
-                        <span className="text-xs font-semibold bg-clip-text text-transparent flex items-center gap-1"
-                          style={{ backgroundImage: GRAD }}>
-                          Үзэх <ArrowRight className="w-3 h-3" style={{ color: "#7B61FF" }} />
-                        </span>
-                      </div>
-                    </div>
-                  </Link>
-                ))}
-                {/* end padding card */}
-                <div className="flex-none w-4" />
-              </div>
-              {/* swipe hint */}
-              <p className="text-center text-xs text-muted-foreground mt-1 opacity-60">← зүүн тийш гүйлгэнэ →</p>
-            </div>
-
-            {/* desktop grid */}
-            <div className="hidden sm:grid sm:grid-cols-2 lg:grid-cols-3 gap-5 md:gap-6">
-              {moreCourses.map(course => (
-                <Link key={course._id} href={`/courses/${course._id}`}
-                  className="ne-card block overflow-hidden group flex flex-col">
-                  <div className="relative aspect-[16/9] overflow-hidden bg-muted">
-                    {course.thumbnailUrl ? (
-                      <img src={course.thumbnailUrl} alt={course.title}
-                        className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" />
-                    ) : (
-                      <div className="w-full h-full flex items-center justify-center" style={{ background: GRAD }}>
-                        <Play className="w-10 h-10 text-white" />
-                      </div>
-                    )}
-                    {course.category && (
-                      <span className="absolute top-2.5 left-2.5 ne-label text-xs">{course.category}</span>
-                    )}
-                  </div>
-                  <div className="p-4 sm:p-5 flex flex-col flex-1">
-                    <h3 className="font-bold text-sm sm:text-base text-card-foreground line-clamp-2 mb-1 flex-1">
-                      {getDisplayTitle(course.title)}
-                    </h3>
-                    <p className="text-xs text-muted-foreground line-clamp-2 mb-3">
-                      {getDisplayDescription(course.title, course.description || "")}
-                    </p>
-                    <div className="flex items-center justify-between pt-3 border-t border-border">
-                      <span className="font-black text-orange-500">₮{course.price?.toLocaleString()}</span>
-                      <span className="text-xs font-semibold flex items-center gap-1 bg-clip-text text-transparent"
-                        style={{ backgroundImage: GRAD }}>
-                        Үзэх <ArrowRight className="w-3 h-3" style={{ color: "#7B61FF" }} />
-                      </span>
-                    </div>
-                  </div>
-                </Link>
-              ))}
-            </div>
-
-          </div>
-        </section>
-      )}
-
-      {/* ════════════════════════════════════════════════════
-          MEDIA GRID (desktop)
-      ════════════════════════════════════════════════════ */}
-      <div className="hidden md:block">
-        <PublicMediaGrid gridLayout={gridLayout} />
-      </div>
-
-      {/* ════════════════════════════════════════════════════
-          FEATURES  —  3 columns (all screen sizes)
-      ════════════════════════════════════════════════════ */}
-      <section className="py-12 md:py-20 bg-background">
-        <div className="container mx-auto px-4 sm:px-6 max-w-5xl">
-
-          <div className="text-center mb-8 md:mb-12">
-            <p className="text-xs font-bold uppercase tracking-widest mb-2" style={{ color: "#7B61FF" }}>Яагаад бид?</p>
-            <h2 className="text-2xl sm:text-3xl lg:text-4xl font-black text-foreground">
-              <span className="bg-clip-text text-transparent" style={{ backgroundImage: GRAD }}>New Era</span>
-              {" "}сонгох шалтгаан
-            </h2>
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-6 md:gap-8">
-            {[
-              {
-                icon: features.feature1?.icon || "🌍",
-                title: features.feature1?.title || "Хэзээ ч, хаанаас ч",
-                desc: features.feature1?.description || "Хүссэн цагтаа, хүссэн газраасаа суралц.",
-              },
-              {
-                icon: features.feature2?.icon || "🎯",
-                title: features.feature2?.title || "Чанартай агуулга",
-                desc: features.feature2?.description || "Мэргэжлийн багш нартай HD видео хичээл.",
-              },
-              {
-                icon: features.feature3?.icon || "📈",
-                title: features.feature3?.title || "Хувийн хөгжил",
-                desc: features.feature3?.description || "Прогресс хяналт, багшийн дэмжлэг.",
-              },
-            ].map((f, i) => (
-              <div key={i}
-                className="ne-card flex flex-col items-center text-center p-3 sm:p-6 md:p-8 group">
-                {/* icon */}
-                <div
-                  className="w-12 h-12 sm:w-16 sm:h-16 rounded-xl sm:rounded-2xl flex items-center justify-center
-                             text-xl sm:text-2xl mb-3 sm:mb-4 flex-shrink-0
-                             transition-transform duration-300 group-hover:scale-110"
-                  style={{ background: GRAD }}>
-                  {f.icon}
-                </div>
-                {/* title */}
-                <h3 className="font-bold text-xs sm:text-base text-card-foreground mb-1 leading-tight">
-                  {f.title}
-                </h3>
-                {/* desc — hidden on very small, visible sm+ */}
-                <p className="hidden sm:block text-xs sm:text-sm text-muted-foreground leading-relaxed">
-                  {f.desc}
-                </p>
-              </div>
-            ))}
-          </div>
-
-        </div>
-      </section>
-
-      {/* ════════════════════════════════════════════════════
-          CTA BANNER
-      ════════════════════════════════════════════════════ */}
-      <section className="py-14 md:py-20 bg-background">
-        <div className="container mx-auto px-4 sm:px-6 max-w-4xl">
-          <div className="relative overflow-hidden rounded-3xl p-8 sm:p-12 text-center"
-            style={{ background: GRAD }}>
-            {/* decorative circles */}
-            <div className="pointer-events-none absolute -top-10 -right-10 w-40 h-40 rounded-full bg-white/10" />
-            <div className="pointer-events-none absolute -bottom-8 -left-8 w-32 h-32 rounded-full bg-white/10" />
-
-            <p className="text-white/80 text-sm font-semibold uppercase tracking-widest mb-3">Өнөөдрөөс эхлэ</p>
-            <h2 className="text-2xl sm:text-3xl lg:text-4xl font-black text-white mb-4 leading-tight">
-              Ирээдүйгээ өөрчлөх цаг<br className="hidden sm:block" /> болсон
-            </h2>
-            <p className="text-white/80 text-sm sm:text-base mb-8 max-w-md mx-auto">
-              Мэргэжлийн багш нартай, чанартай хичээлүүд таныг хүлээж байна.
+        <div className="relative z-20 mx-auto -mt-16 max-w-[1320px] px-4 sm:px-6 md:absolute md:inset-x-0 md:bottom-0 md:mt-0 md:pb-14 lg:px-10 lg:pb-16">
+          <div className="max-w-[680px]">
+            <h1 className="rise-in font-display text-[42px] font-black leading-[0.98] tracking-[-0.035em] text-offwhite sm:text-6xl md:text-[clamp(56px,6.4vw,92px)]">
+              Технологиор ирээдүйг бүтээ&nbsp;<span aria-hidden>🔥</span>
+            </h1>
+            <p
+              className="rise-in mt-4 max-w-[34ch] text-[17px] leading-snug text-grey sm:text-xl md:mt-6"
+              style={{ animationDelay: "120ms" }}
+            >
+              Монгол хэл дээр AI-г алхам алхмаар сур. Зураг, видео, ChatGPT — бүгдийг нэг дор.
             </p>
-            <div className="flex flex-col sm:flex-row gap-3 justify-center">
-              <a href="/courses"
-                className="inline-flex items-center justify-center gap-2 bg-white font-bold px-8 py-3 rounded-xl text-sm transition-all hover:scale-105 hover:shadow-lg"
-                style={{ color: "#7B61FF" }}>
-                Хичээл харах <ArrowRight className="w-4 h-4" />
-              </a>
-              <a href="/register"
-                className="inline-flex items-center justify-center gap-2 border-2 border-white/60 text-white font-bold px-8 py-3 rounded-xl text-sm transition-all hover:bg-white/10">
-                Үнэгүй бүртгүүлэх
+            <PriceLine
+              price={offer.price}
+              originalPrice={offer.originalPrice}
+              months={offer.months}
+              className="rise-in mt-5 text-[17px] sm:text-lg md:mt-7"
+            />
+            <div
+              className="rise-in mt-6 flex flex-col gap-3 sm:flex-row md:mt-8"
+              style={{ animationDelay: "240ms" }}
+            >
+              <Link href={AI_COURSE_URL} className="ne-btn-primary px-7 py-4 text-[17px]" data-primary-action>
+                Сургалтад элсэх
+                <ArrowRight className="h-5 w-5" />
+              </Link>
+              <Link href="/courses" className="ne-btn-ghost px-7 py-4 text-[17px]">
+                Хичээлүүдийг үзэх
+              </Link>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* ══ 2 · Proof: every frame below was made with AI ══ */}
+      <section className="mx-auto max-w-[1320px] px-4 pb-20 pt-20 sm:px-6 md:pb-28 md:pt-32 lg:px-10" aria-labelledby="films-h">
+        <div className="mb-10 grid gap-5 md:mb-14 md:grid-cols-[1.2fr_1fr] md:items-end md:gap-16">
+          <h2 id="films-h" className="font-display text-[34px] font-black leading-[1.02] tracking-[-0.03em] sm:text-5xl lg:text-[64px]">
+            Энэ бүх кадрыг бид AI-аар хийсэн.
+          </h2>
+          <p className="max-w-[46ch] text-[17px] leading-relaxed text-grey">
+            Камер, жүжигчин, зураг авалтын талбай байгаагүй. Монгол түүх, монгол орчныг AI-аар бүтээсэн NeraV2-ийн
+            богино кинонууд. Сургалтад кино шиг видео үүсгэхийг алхам алхмаар заана.
+          </p>
+        </div>
+        <FilmWall />
+      </section>
+
+      <div className="ne-seam mx-auto max-w-[1320px] opacity-60" />
+
+      {/* ══ 3 · What you learn: only lessons that exist today ══ */}
+      <section className="mx-auto max-w-[1320px] px-4 py-20 sm:px-6 md:py-28 lg:px-10" aria-labelledby="learn-h">
+        <div className="grid gap-12 lg:grid-cols-[1fr_1.15fr] lg:gap-20">
+          <div className="lg:sticky lg:top-28 lg:self-start">
+            <h2 id="learn-h" className="font-display text-[34px] font-black leading-[1.02] tracking-[-0.03em] sm:text-5xl">
+              Юу сурах вэ
+            </h2>
+            <p className="mt-6 max-w-[44ch] text-[19px] font-medium leading-snug text-offwhite">{AI_COURSE_ABOUT.lead}</p>
+            <p className="mt-4 max-w-[44ch] text-[17px] leading-relaxed text-grey">{AI_COURSE_ABOUT.outro}</p>
+          </div>
+
+          <div>
+            <ul className="border-t border-line">
+              {LESSONS_NOW.map((l) => (
+                <li key={l.title} className="flex items-center gap-4 border-b border-line py-5">
+                  <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-void-3 text-mint">
+                    <NIcon name={l.icon} className="h-5 w-5" />
+                  </span>
+                  <span className="font-display text-lg font-semibold leading-snug text-offwhite sm:text-xl">{l.title}</span>
+                </li>
+              ))}
+            </ul>
+            <div className="mt-8">
+              <p className="mb-3 text-sm font-semibold text-grey">Удахгүй нэмэгдэх</p>
+              <ul className="flex flex-wrap gap-2">
+                {LESSONS_SOON.map((s) => (
+                  <li key={s} className="rounded-full border border-line px-3.5 py-1.5 text-sm text-muted-foreground">
+                    {s}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* ══ 4 · The offer ══ */}
+      <section className="px-4 pb-20 sm:px-6 md:pb-28 lg:px-10" aria-labelledby="offer-h">
+        <div className="relative mx-auto max-w-[1320px] overflow-hidden rounded-[28px] border border-line bg-void-2">
+          <div
+            className="pointer-events-none absolute inset-0"
+            style={{
+              background:
+                "radial-gradient(60% 80% at 0% 100%, rgba(0,229,160,0.14), transparent 60%), radial-gradient(50% 70% at 100% 0%, rgba(123,97,255,0.18), transparent 60%)",
+            }}
+          />
+          <div className="relative grid gap-12 p-6 sm:p-10 lg:grid-cols-[1.05fr_1fr] lg:gap-16 lg:p-14">
+            <div>
+              <h2 id="offer-h" className="font-display text-[28px] font-bold leading-tight tracking-[-0.02em] sm:text-4xl">
+                Шинэ жилийн урамшуулал
+              </h2>
+              <div className="mt-6 flex flex-wrap items-center gap-3">
+                <s className="font-display text-2xl font-semibold text-muted-ink tabular sm:text-3xl">
+                  {formatMnt(offer.originalPrice)}
+                </s>
+                <DiscountBadge price={offer.price} originalPrice={offer.originalPrice} />
+              </div>
+              <p className="mt-1 font-display text-[64px] font-black leading-none tracking-[-0.04em] text-mint tabular sm:text-[96px]">
+                {formatMnt(offer.price)}
+              </p>
+              <p className="mt-4 text-lg font-medium text-offwhite">
+                {OFFER.deadlineLabel} · {offer.months} сарын хандалт · шинэ хичээлүүд тэр хугацаанд үнэгүй
+              </p>
+              <Countdown className="mt-7" />
+              <Link href={AI_COURSE_URL} className="ne-btn-primary mt-8 w-full px-7 py-4 text-[17px] sm:w-auto">
+                Сургалтад элсэх — {formatMnt(offer.price)}
+              </Link>
+            </div>
+
+            <ul className="self-center">
+              {PROMISES.map((p, i) => (
+                <li key={p.title} className={`flex gap-4 py-5 ${i ? "border-t border-line" : ""}`}>
+                  <NIcon name={p.icon} className="mt-0.5 h-6 w-6 shrink-0 text-mint" />
+                  <div>
+                    <p className="font-display text-lg font-bold text-offwhite">{p.title}</p>
+                    <p className="mt-1 text-[15px] leading-relaxed text-grey">{p.text}</p>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      {/* ══ 5 · The twist ══ */}
+      <section className="mx-auto max-w-[1320px] px-4 pb-24 sm:px-6 md:pb-32 lg:px-10" aria-labelledby="close-h">
+        <div className="grid items-center gap-10 md:grid-cols-[auto_1fr] md:gap-16">
+          <div className="relative mx-auto w-[220px] sm:w-[260px] md:mx-0">
+            <div className="relative mb-4 rounded-2xl bg-offwhite px-5 py-4 font-display text-[17px] font-bold leading-snug text-void">
+              Тийм ээ… намайг ч бас AI-аар хийсэн шүү.
+              <span className="absolute -bottom-2 left-1/2 h-4 w-4 -translate-x-1/2 rotate-45 bg-offwhite" aria-hidden />
+            </div>
+            <Image
+              src="/brand/nera-wink.png"
+              alt="NeraV2-ийн маскот робот нүд ирмэж байна"
+              width={644}
+              height={900}
+              className="h-auto w-full"
+            />
+          </div>
+          <div>
+            <h2 id="close-h" className="font-display text-[34px] font-black leading-[1.02] tracking-[-0.03em] sm:text-5xl lg:text-6xl">
+              Энэ сайтын бүх видео, энэ робот — бүгд AI.
+              <span className="block text-mint">Та ч сурч чадна!</span>
+            </h2>
+            <ul className="mt-8 space-y-2 text-[17px] text-grey">
+              {AI_COURSE_ABOUT.points.map((p) => (
+                <li key={p} className="flex gap-3">
+                  <Check className="mt-1 h-5 w-5 shrink-0 text-mint" aria-hidden />
+                  {p}
+                </li>
+              ))}
+            </ul>
+            <div className="mt-9 flex flex-col gap-3 sm:flex-row sm:items-center">
+              <Link href={AI_COURSE_URL} className="ne-btn-primary px-7 py-4 text-[17px]">
+                Сургалтад элсэх — {formatMnt(offer.price)}
+              </Link>
+              <a href={SITE.messenger} target="_blank" rel="noopener noreferrer" className="ne-btn-ghost px-7 py-4 text-[17px]">
+                Чатаар асуух
               </a>
             </div>
+            <p className="mt-5 text-sm text-muted-foreground tabular">
+              Утас: <a href={`tel:${SITE.phoneIntl}`} className="text-grey hover:text-offwhite">{SITE.phone}</a> · {SITE.hours}
+            </p>
           </div>
         </div>
       </section>

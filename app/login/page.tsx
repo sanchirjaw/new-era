@@ -93,9 +93,12 @@ function AuthForm() {
     }
     const email = isEmail ? regContact : ""
     const phone = !isEmail ? regContact : ""
-    const success = await register(regName, email, regPassword, phone)
-    if (success) {
+    const result = await register(regName, email, regPassword, phone)
+    if (result === true) {
       router.push("/")
+    } else if (result === "exists") {
+      setRegError("Энэ имэйл/утасны дугаар бүртгэлтэй байна. Нэвтрэх табаас нэвтэрнэ үү.")
+      setTimeout(() => setTab("login"), 2000)
     } else {
       setRegError("Бүртгэл үүсгэхэд алдаа гарлаа. Дахин оролдоно уу.")
     }
@@ -124,13 +127,13 @@ function AuthForm() {
           <div className="flex rounded-xl border overflow-hidden mb-6">
             <button
               onClick={() => setTab("login")}
-              className={`flex-1 py-2.5 text-sm font-semibold transition-colors ${tab === "login" ? "bg-primary text-white" : "bg-background text-muted-foreground hover:bg-muted"}`}
+              className={`flex-1 py-2.5 text-sm font-semibold transition-colors ${tab === "login" ? "bg-primary text-primary-foreground" : "bg-background text-muted-foreground hover:bg-muted"}`}
             >
               Нэвтрэх
             </button>
             <button
               onClick={() => setTab("register")}
-              className={`flex-1 py-2.5 text-sm font-semibold transition-colors ${tab === "register" ? "bg-primary text-white" : "bg-background text-muted-foreground hover:bg-muted"}`}
+              className={`flex-1 py-2.5 text-sm font-semibold transition-colors ${tab === "register" ? "bg-primary text-primary-foreground" : "bg-background text-muted-foreground hover:bg-muted"}`}
             >
               Бүртгүүлэх
             </button>

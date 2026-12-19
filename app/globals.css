@@ -61,97 +61,70 @@
   animation: authIn 0.35s ease-out;
 }
 
-/* ─── New Era Brand Tokens ─────────────────────────────── */
-:root {
-  /* Base Shadcn tokens */
-  --background: #ffffff;
-  --foreground: #0d0d0d;
-  --card: #ffffff;
-  --card-foreground: #0d0d0d;
-  --popover: #ffffff;
-  --popover-foreground: #0d0d0d;
-  --primary: #00c87a;
-  --primary-foreground: #ffffff;
-  --secondary: #f4fdf8;
-  --secondary-foreground: #0d0d0d;
-  --muted: #f0faf5;
-  --muted-foreground: #5a7a6a;
-  --accent: #f0faf5;
-  --accent-foreground: #0d0d0d;
-  --destructive: oklch(0.577 0.245 27.325);
-  --destructive-foreground: oklch(0.577 0.245 27.325);
-  --border: #d4ede2;
-  --input: #d4ede2;
-  --ring: #00c87a;
-  --chart-1: oklch(0.646 0.222 41.116);
-  --chart-2: oklch(0.6 0.118 184.704);
-  --chart-3: oklch(0.398 0.07 227.392);
-  --chart-4: oklch(0.828 0.189 84.429);
-  --chart-5: oklch(0.769 0.188 70.08);
-  --radius: 0.625rem;
-  --radius-xl: 1rem;
-  --sidebar: #f4fdf8;
-  --sidebar-foreground: #0d0d0d;
-  --sidebar-primary: #00c87a;
-  --sidebar-primary-foreground: #ffffff;
-  --sidebar-accent: #f0faf5;
-  --sidebar-accent-foreground: #0d0d0d;
-  --sidebar-border: #d4ede2;
-  --sidebar-ring: #00c87a;
-  --shadow-soft: 0 8px 24px rgba(0,0,0,0.08);
-
-  /* New Era brand gradient */
-  --ne-grad: linear-gradient(135deg, #00E5A0 0%, #7B61FF 100%);
-  --ne-btn-bg: linear-gradient(135deg, #00c87a 0%, #7B61FF 100%);
-  --ne-accent: #00c87a;
-  --ne-hero-bg: linear-gradient(160deg, #f0fdf8 0%, #ffffff 50%, #f5f0ff 100%);
-  --ne-orb-1: radial-gradient(circle, rgba(0,229,160,0.18) 0%, transparent 70%);
-  --ne-orb-2: radial-gradient(circle, rgba(123,97,255,0.12) 0%, transparent 70%);
-  --ne-card-bg: #ffffff;
-}
-
+/* ─── NeraV2 AI Studio tokens ─────────────────────────────
+   One world: Void ground, Signal Mint for the signal (logo, action, price),
+   Violet as the second light. The site is dark in every theme. */
+:root,
 .dark {
-  --background: #0c0720;
-  --foreground: #f0ecff;
-  --card: #1a0c38;
-  --card-foreground: #f0ecff;
-  --popover: #1a0c38;
-  --popover-foreground: #f0ecff;
-  --primary: #00E5A0;
-  --primary-foreground: #0c0720;
-  --secondary: #231545;
-  --secondary-foreground: #f0ecff;
-  --muted: #231545;
-  --muted-foreground: #9d8ec7;
-  --accent: #231545;
-  --accent-foreground: #f0ecff;
-  --destructive: oklch(0.396 0.141 25.723);
-  --destructive-foreground: oklch(0.637 0.237 25.331);
-  --border: #3a1f6e;
-  --input: #3a1f6e;
-  --ring: #7B61FF;
-  --chart-1: oklch(0.488 0.243 264.376);
-  --chart-2: oklch(0.696 0.17 162.48);
-  --chart-3: oklch(0.769 0.188 70.08);
-  --chart-4: oklch(0.627 0.265 303.9);
-  --chart-5: oklch(0.645 0.246 16.439);
-  --sidebar: #150930;
-  --sidebar-foreground: #f0ecff;
-  --sidebar-primary: #00E5A0;
-  --sidebar-primary-foreground: #0c0720;
-  --sidebar-accent: #231545;
-  --sidebar-accent-foreground: #f0ecff;
-  --sidebar-border: #3a1f6e;
-  --sidebar-ring: #7B61FF;
+  --void: #0a0b0d;
+  --void-2: #111316;
+  --void-3: #181b1f;
+  --line: #24282d;
+  --line-strong: #353a41;
+  --mint: #00e5a0;
+  --mint-ink: #00c487;
+  --violet: #7b61ff;
+  --offwhite: #f2f4f3;
+  --grey: #c8cdcb;
+  --muted-ink: #8c918f;
 
-  /* Dark mode brand tokens */
-  --ne-grad: linear-gradient(135deg, #00E5A0 0%, #7B61FF 100%);
-  --ne-btn-bg: linear-gradient(135deg, #00E5A0 0%, #7B61FF 100%);
-  --ne-accent: #00E5A0;
-  --ne-hero-bg: linear-gradient(160deg, #0c0720 0%, #150930 50%, #1a0c38 100%);
-  --ne-orb-1: radial-gradient(circle, rgba(0,229,160,0.15) 0%, transparent 70%);
-  --ne-orb-2: radial-gradient(circle, rgba(123,97,255,0.20) 0%, transparent 70%);
-  --ne-card-bg: #1a0c38;
+  --background: var(--void);
+  --foreground: var(--offwhite);
+  --card: var(--void-2);
+  --card-foreground: var(--offwhite);
+  --popover: var(--void-3);
+  --popover-foreground: var(--offwhite);
+  --primary: var(--mint);
+  --primary-foreground: var(--void);
+  --secondary: var(--void-3);
+  --secondary-foreground: var(--offwhite);
+  --muted: var(--void-3);
+  --muted-foreground: #a3a8a6;
+  --accent: var(--void-3);
+  --accent-foreground: var(--offwhite);
+  --destructive: #ff5a5f;
+  --destructive-foreground: #ff8a8d;
+  --border: var(--line);
+  --input: var(--line-strong);
+  --ring: var(--mint);
+  --chart-1: #00e5a0;
+  --chart-2: #7b61ff;
+  --chart-3: #c8cdcb;
+  --chart-4: #ffc740;
+  --chart-5: #ff6ea0;
+  --radius: 0.75rem;
+  --radius-xl: 1.25rem;
+  --sidebar: var(--void-2);
+  --sidebar-foreground: var(--offwhite);
+  --sidebar-primary: var(--mint);
+  --sidebar-primary-foreground: var(--void);
+  --sidebar-accent: var(--void-3);
+  --sidebar-accent-foreground: var(--offwhite);
+  --sidebar-border: var(--line);
+  --sidebar-ring: var(--mint);
+  --shadow-soft: 0 12px 32px -12px rgba(0, 0, 0, 0.6);
+
+  /* legacy names still used by inner app pages */
+  --ne-grad: linear-gradient(120deg, var(--mint) 0%, var(--violet) 100%);
+  --ne-btn-bg: var(--mint);
+  --ne-accent: var(--mint);
+  --ne-hero-bg: var(--void);
+  --ne-orb-1: transparent;
+  --ne-orb-2: transparent;
+  --ne-card-bg: var(--void-2);
+
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  color-scheme: dark;
 }
 
 @theme inline {
@@ -179,13 +152,22 @@
   --color-chart-3: var(--chart-3);
   --color-chart-4: var(--chart-4);
   --color-chart-5: var(--chart-5);
+  --color-void: var(--void);
+  --color-void-2: var(--void-2);
+  --color-void-3: var(--void-3);
+  --color-line: var(--line);
+  --color-mint: var(--mint);
+  --color-violet: var(--violet);
+  --color-offwhite: var(--offwhite);
+  --color-grey: var(--grey);
+  --color-muted-ink: var(--muted-ink);
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
   --radius-xl: var(--radius-xl);
-  --font-sans: var(--font-outfit), var(--font-dm-sans), system-ui, sans-serif;
-  --font-display: var(--font-outfit), system-ui, sans-serif;
-  --font-mono: var(--font-space-mono), monospace;
+  --font-sans: var(--font-inter), system-ui, sans-serif;
+  --font-display: var(--font-inter-display), var(--font-inter), system-ui, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, monospace;
   --color-sidebar: var(--sidebar);
   --color-sidebar-foreground: var(--sidebar-foreground);
   --color-sidebar-primary: var(--sidebar-primary);
@@ -200,102 +182,138 @@
   * {
     @apply border-border outline-ring/50;
   }
+  html {
+    background: var(--void);
+    scroll-behavior: smooth;
+    -webkit-text-size-adjust: 100%;
+  }
   body {
     @apply bg-background text-foreground;
+    font-family: var(--font-sans);
+    font-feature-settings: "cv11", "ss01";
+    -webkit-font-smoothing: antialiased;
   }
+  h1, h2, h3, .font-display {
+    font-family: var(--font-display);
+    text-wrap: balance;
+  }
+  p { text-wrap: pretty; }
+  ::selection { background: var(--mint); color: var(--void); }
+  :focus-visible { outline: 2px solid var(--mint); outline-offset: 3px; }
+  input, textarea { caret-color: var(--mint); }
+  a { text-underline-offset: 0.2em; }
+  html { scrollbar-color: var(--line-strong) var(--void); }
 }
 
-/* ─── Smooth scrolling ────────────────────────────────── */
-html {
-  scroll-behavior: smooth;
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
 }
 
-/* ─── New Era Utility Classes ─────────────────────────── */
+.tabular { font-variant-numeric: tabular-nums; }
 
-/* Primary gradient button */
-.ne-btn-primary {
+@layer components {
+/* ─── Buttons ─────────────────────────────────────────── */
+.ne-btn-primary,
+a.ne-btn-primary {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  background: var(--ne-btn-bg) !important;
-  color: #ffffff !important;
-  font-weight: 700;
-  border-radius: 0.625rem;
-  padding: 0.625rem 1.75rem;
+  gap: 0.5rem;
+  background: var(--mint) !important;
+  color: var(--void) !important;
+  font-family: var(--font-display);
+  font-weight: 800;
+  border-radius: 0.875rem;
+  padding: 0.75rem 1.5rem;
   font-size: 1rem;
-  line-height: 1.5;
+  line-height: 1.25;
   border: none;
   cursor: pointer;
-  transition: opacity 0.2s, transform 0.2s, box-shadow 0.2s;
   text-decoration: none;
+  transition: transform 0.35s var(--ease-out-expo), box-shadow 0.35s var(--ease-out-expo), background-color 0.2s;
+  box-shadow: 0 10px 28px -12px rgba(0, 229, 160, 0.55);
 }
 .ne-btn-primary:hover {
-  opacity: 0.9;
+  background: #33ebb3 !important;
   transform: translateY(-1px);
-  box-shadow: 0 6px 20px rgba(0,229,160,0.35);
+  box-shadow: 0 16px 36px -14px rgba(0, 229, 160, 0.7);
 }
-a.ne-btn-primary {
-  background: var(--ne-btn-bg) !important;
-  color: #ffffff !important;
-}
+.ne-btn-primary:active { transform: translateY(0); }
 
-/* Ghost / outline button */
 .ne-btn-ghost {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  background: transparent;
-  color: var(--foreground);
-  font-weight: 600;
-  border-radius: 0.625rem;
-  padding: 0.625rem 1.75rem;
+  gap: 0.5rem;
+  background: rgba(242, 244, 243, 0.04);
+  color: var(--offwhite);
+  font-family: var(--font-display);
+  font-weight: 700;
+  border-radius: 0.875rem;
+  padding: 0.75rem 1.5rem;
   font-size: 1rem;
-  line-height: 1.5;
-  border: 1.5px solid var(--border);
+  line-height: 1.25;
+  border: 1px solid var(--line-strong);
   cursor: pointer;
-  transition: border-color 0.2s, color 0.2s, background 0.2s;
   text-decoration: none;
+  transition: border-color 0.2s, background-color 0.2s;
 }
 .ne-btn-ghost:hover {
-  border-color: var(--ne-accent);
-  color: var(--ne-accent);
-  background: rgba(0,229,160,0.06);
+  border-color: var(--grey);
+  background: rgba(242, 244, 243, 0.08);
 }
 
-/* Card */
 .ne-card {
-  background: var(--ne-card-bg);
-  border: 1px solid var(--border);
+  background: var(--void-2);
+  border: 1px solid var(--line);
   border-radius: 1.25rem;
-  box-shadow: var(--shadow-soft);
-  transition: box-shadow 0.25s, transform 0.25s;
-}
-.ne-card:hover {
-  transform: translateY(-3px);
-  box-shadow: 0 16px 40px rgba(0,0,0,0.12);
-}
-.dark .ne-card:hover {
-  box-shadow: 0 16px 40px rgba(123,97,255,0.2);
 }
 
-/* Gradient label / badge */
 .ne-label {
   display: inline-flex;
   align-items: center;
-  background: var(--ne-grad);
-  color: #ffffff;
+  background: rgba(0, 229, 160, 0.12);
+  color: var(--mint);
   font-size: 0.75rem;
   font-weight: 700;
-  letter-spacing: 0.05em;
   border-radius: 999px;
-  padding: 0.25rem 0.875rem;
+  padding: 0.25rem 0.75rem;
 }
 
-/* Section divider accent */
-.ne-divider {
-  height: 3px;
-  width: 64px;
-  background: var(--ne-grad);
-  border-radius: 999px;
-  margin: 0 auto 2rem;
+}
+
+/* The mint → violet seam from the ad layout */
+.ne-seam {
+  height: 2px;
+  background: linear-gradient(90deg, var(--mint), var(--violet));
+}
+
+/* Film frames: the only imagery on the site */
+.film-frame {
+  position: relative;
+  overflow: hidden;
+  background: var(--void-3);
+  isolation: isolate;
+}
+.film-frame video,
+.film-frame img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+/* Reel chapter progress */
+@keyframes reel-progress {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+
+@keyframes rise-in {
+  from { opacity: 0; transform: translateY(14px); filter: blur(6px); }
+  to { opacity: 1; transform: none; filter: none; }
+}
+.rise-in { animation: rise-in 0.9s var(--ease-out-expo) both; }
+@media (prefers-reduced-motion: reduce) {
+  .rise-in { animation: none; }
 }

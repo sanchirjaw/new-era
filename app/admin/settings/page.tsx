@@ -62,7 +62,7 @@ interface PlatformSettings {
 
 export default function AdminSettings() {
   const [settings, setSettings] = useState<PlatformSettings>({
-    siteName: "New Era Platform",
+    siteName: "NeraV2 AI Studio",
     siteDescription: "Online Learning Platform",
     siteUrl: "http://localhost:3000",
     contactEmail: "contact@newera.com",

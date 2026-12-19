@@ -50,7 +50,7 @@ export async function POST(request: NextRequest) {
 
     // Create QPay invoice
     const senderInvoiceNo = `NE-${paymentId.toString().slice(-8)}-${Date.now().toString().slice(-6)}`
-    const description = `NewEra - ${course.title}`
+    const description = `NeraV2 - ${course.title}`
     const callbackUrl = `${process.env.NEXT_PUBLIC_APP_URL || "https://edunewera.mn"}/api/payments/callback`
 
     const qpayInvoice = await qpayService.createInvoice(course.price, description, senderInvoiceNo, callbackUrl)

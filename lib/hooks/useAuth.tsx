@@ -95,7 +95,7 @@ export function useAuth() {
     }
   }
 
-  const register = async (name: string, email: string, password: string, phone?: string): Promise<boolean> => {
+  const register = async (name: string, email: string, password: string, phone?: string): Promise<boolean | "exists"> => {
     try {
       const response = await fetch("/api/auth/register", {
         method: "POST",
@@ -105,7 +105,6 @@ export function useAuth() {
 
       if (response.ok) {
         const data = await response.json()
-        // Set local user immediately after registration
         setLocalUser({
           id: data.user.id,
           name: data.user.name || "",
@@ -115,6 +114,7 @@ export function useAuth() {
         })
         return true
       }
+      if (response.status === 409) return "exists"
       return false
     } catch (error) {
       return false
