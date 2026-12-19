@@ -317,3 +317,10 @@ a.ne-btn-primary {
 @media (prefers-reduced-motion: reduce) {
   .rise-in { animation: none; }
 }
+
+/* Lesson notes (markdown) in the NeraV2 world */
+.nera-md .wmde-markdown { background: transparent; color: var(--grey); font-family: var(--font-sans); font-size: 15px; line-height: 1.7; }
+.nera-md .wmde-markdown h1, .nera-md .wmde-markdown h2, .nera-md .wmde-markdown h3 { color: var(--offwhite); font-family: var(--font-display); border: 0; }
+.nera-md .wmde-markdown a { color: var(--mint); }
+.nera-md .wmde-markdown code, .nera-md .wmde-markdown pre { background: var(--void-3); }
+.nera-md .wmde-markdown blockquote { border-left-color: var(--line-strong); color: var(--muted-foreground); }

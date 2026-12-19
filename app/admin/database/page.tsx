@@ -123,7 +123,7 @@ export default function AdminDatabase() {
   if (loading) {
     return (
       <div className="flex items-center justify-center h-64">
-        <div className="animate-spin rounded-full h-32 w-32 border-b-2 border-blue-600"></div>
+        <div className="animate-spin rounded-full h-32 w-32 border-b-2 border-mint"></div>
       </div>
     )
   }
@@ -132,53 +132,53 @@ export default function AdminDatabase() {
     <div className="space-y-6">
       {/* Header */}
       <div>
-        <h1 className="text-3xl font-bold text-gray-900">Өгөгдлийн сан удирдлага</h1>
-        <p className="text-gray-600">MongoDB өгөгдлийн сангийн төлөв, нөөц, аюулгүй байдлын удирдлага</p>
+        <h1 className="text-3xl font-bold text-foreground">Өгөгдлийн сан удирдлага</h1>
+        <p className="text-muted-foreground">MongoDB өгөгдлийн сангийн төлөв, нөөц, аюулгүй байдлын удирдлага</p>
       </div>
 
       {/* Overview Cards */}
       <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium text-gray-600">MongoDB Collections</CardTitle>
-            <Database className="h-4 w-4 text-blue-600" />
+            <CardTitle className="text-sm font-medium text-muted-foreground">MongoDB Collections</CardTitle>
+            <Database className="h-4 w-4 text-mint" />
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold">{stats.collections}</div>
-            <p className="text-xs text-gray-500">collections</p>
+            <p className="text-xs text-muted-foreground">collections</p>
           </CardContent>
         </Card>
 
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium text-gray-600">Bunny Videos</CardTitle>
-            <HardDrive className="h-4 w-4 text-green-600" />
+            <CardTitle className="text-sm font-medium text-muted-foreground">Bunny Videos</CardTitle>
+            <HardDrive className="h-4 w-4 text-emerald-400" />
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold">{stats.totalDocuments}</div>
-            <p className="text-xs text-gray-500">Library: -</p>
+            <p className="text-xs text-muted-foreground">Library: -</p>
           </CardContent>
         </Card>
 
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium text-gray-600">Mongo Stats</CardTitle>
-            <BarChart3 className="h-4 w-4 text-yellow-600" />
+            <CardTitle className="text-sm font-medium text-muted-foreground">Mongo Stats</CardTitle>
+            <BarChart3 className="h-4 w-4 text-amber-300" />
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold">-</div>
-            <p className="text-xs text-gray-500">Performance</p>
+            <p className="text-xs text-muted-foreground">Performance</p>
           </CardContent>
         </Card>
 
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium text-gray-600">Webhook / Errors</CardTitle>
-            <Shield className="h-4 w-4 text-purple-600" />
+            <CardTitle className="text-sm font-medium text-muted-foreground">Webhook / Errors</CardTitle>
+            <Shield className="h-4 w-4 text-violet" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold text-green-600">OK</div>
-            <p className="text-xs text-gray-500">Status</p>
+            <div className="text-2xl font-bold text-emerald-400">OK</div>
+            <p className="text-xs text-muted-foreground">Status</p>
           </CardContent>
         </Card>
       </div>
@@ -192,12 +192,12 @@ export default function AdminDatabase() {
           <div className="space-y-4">
             <div className="flex items-center justify-between">
               <span className="text-sm font-medium">Ашигласан нөөц</span>
-              <span className="text-sm text-gray-500">{formatBytes(stats.storageUsed)}</span>
+              <span className="text-sm text-muted-foreground">{formatBytes(stats.storageUsed)}</span>
             </div>
             <Progress value={getStoragePercentage()} className="w-full" />
             <div className="flex items-center justify-between text-sm">
-              <span className="text-gray-500">{getStoragePercentage()}%</span>
-              <span className="text-gray-500">{formatBytes(stats.storageTotal - stats.storageUsed)} үлдсэн</span>
+              <span className="text-muted-foreground">{getStoragePercentage()}%</span>
+              <span className="text-muted-foreground">{formatBytes(stats.storageTotal - stats.storageUsed)} үлдсэн</span>
             </div>
           </div>
         </CardContent>
@@ -217,18 +217,18 @@ export default function AdminDatabase() {
         <CardContent>
           <div className="space-y-4">
             {collections.length === 0 ? (
-              <div className="text-center py-8 text-gray-500">No collections found</div>
+              <div className="text-center py-8 text-muted-foreground">No collections found</div>
             ) : (
               collections.map((collection) => (
                 <div key={collection.name} className="flex items-center justify-between p-4 border rounded-lg">
                   <div className="flex items-center gap-4">
-                    <Database className="h-5 w-5 text-blue-600" />
+                    <Database className="h-5 w-5 text-mint" />
                     <div>
                       <h3 className="font-medium">{collection.name}</h3>
-                      <p className="text-sm text-gray-500">
+                      <p className="text-sm text-muted-foreground">
                         {formatBytes(collection.size)} • {collection.documents.toLocaleString()} documents
                       </p>
-                      <p className="text-sm text-gray-500">{formatDate(collection.lastUpdated)}</p>
+                      <p className="text-sm text-muted-foreground">{formatDate(collection.lastUpdated)}</p>
                     </div>
                   </div>
                   <Badge variant={collection.status === "Active" ? "default" : "secondary"}>

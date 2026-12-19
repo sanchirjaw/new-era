@@ -232,7 +232,7 @@ export default function AdminSettings() {
   if (loading || !settings.allowedFileTypes) {
     return (
       <div className="flex items-center justify-center h-64">
-        <div className="animate-spin rounded-full h-32 w-32 border-b-2 border-blue-600"></div>
+        <div className="animate-spin rounded-full h-32 w-32 border-b-2 border-mint"></div>
       </div>
     )
   }
@@ -241,8 +241,8 @@ export default function AdminSettings() {
     <div className="space-y-6">
       {/* Header */}
       <div>
-        <h1 className="text-3xl font-bold text-gray-900">Тохиргоо</h1>
-        <p className="text-gray-600">Платформын тохиргоо ба тохируулга</p>
+        <h1 className="text-3xl font-bold text-foreground">Тохиргоо</h1>
+        <p className="text-muted-foreground">Платформын тохиргоо ба тохируулга</p>
       </div>
 
       {/* Settings Form */}
@@ -352,7 +352,7 @@ export default function AdminSettings() {
               <div className="flex items-center justify-between">
                 <div>
                   <Label htmlFor="maintenanceMode">Засварын горим</Label>
-                  <p className="text-sm text-gray-500">Сайтыг засварын горимд оруулах</p>
+                  <p className="text-sm text-muted-foreground">Сайтыг засварын горимд оруулах</p>
                 </div>
                 <Switch
                   id="maintenanceMode"
@@ -363,7 +363,7 @@ export default function AdminSettings() {
               <div className="flex items-center justify-between">
                 <div>
                   <Label htmlFor="allowRegistration">Бүртгэл зөвшөөрөх</Label>
-                  <p className="text-sm text-gray-500">Шинэ хэрэглэгчдийн бүртгэлийг зөвшөөрөх</p>
+                  <p className="text-sm text-muted-foreground">Шинэ хэрэглэгчдийн бүртгэлийг зөвшөөрөх</p>
                 </div>
                 <Switch
                   id="allowRegistration"
@@ -374,7 +374,7 @@ export default function AdminSettings() {
               <div className="flex items-center justify-between">
                 <div>
                   <Label htmlFor="requireEmailVerification">Имэйл баталгаажуулалт шаардах</Label>
-                  <p className="text-sm text-gray-500">Хэрэглэгчдийн имэйл баталгаажуулалт шаардах</p>
+                  <p className="text-sm text-muted-foreground">Хэрэглэгчдийн имэйл баталгаажуулалт шаардах</p>
                 </div>
                 <Switch
                   id="requireEmailVerification"
@@ -392,7 +392,7 @@ export default function AdminSettings() {
                   onChange={(e) => handleInputChange("freePreviewMinutes", Math.max(0, parseInt(e.target.value) || 0))}
                   placeholder="0"
                 />
-                <p className="text-sm text-gray-500 mt-1">
+                <p className="text-sm text-muted-foreground mt-1">
                   Бүртгэлтэй боловч төлбөр төлөөгүй хэрэглэгч хэдэн минут үнэгүй үзэхийг тохируулна. 0 бол үнэгүй үзүүлэхгүй.
                 </p>
               </div>
@@ -418,7 +418,7 @@ export default function AdminSettings() {
                     onChange={(e) => handleInputChange("maxFileSize", parseInt(e.target.value))}
                     placeholder="0 = no limit"
                   />
-                  <p className="text-xs text-gray-500 mt-1">
+                  <p className="text-xs text-muted-foreground mt-1">
                     Set to 0 to remove file size restrictions for video uploads
                   </p>
                 </div>
@@ -543,7 +543,7 @@ export default function AdminSettings() {
             </CardHeader>
             <CardContent className="space-y-4">
               <div className="text-center py-8">
-                <p className="text-gray-600 mb-4">Статистик болон онцлог шинж чанаруудыг засварлах</p>
+                <p className="text-muted-foreground mb-4">Статистик болон онцлог шинж чанаруудыг засварлах</p>
                 <div className="flex gap-4 justify-center">
                   <Button asChild variant="outline">
                     <a href="/admin/stats">Статистик засвар</a>

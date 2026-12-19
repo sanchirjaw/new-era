@@ -183,12 +183,12 @@ export function CourseCard({
             <div className={cn(
               "flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-semibold mt-1",
               isExpired
-                ? "bg-red-50 text-red-600 dark:bg-red-950/40 dark:text-red-400"
+                ? "bg-red-500/10 text-red-400  "
                 : isExpiringSoon
-                  ? "bg-orange-50 text-orange-600 dark:bg-orange-950/40 dark:text-orange-400"
+                  ? "bg-amber-400/10 text-amber-300  "
                   : hasExpiry
-                    ? "bg-blue-50 text-blue-600 dark:bg-blue-950/40 dark:text-blue-400"
-                    : "bg-emerald-50 text-emerald-600 dark:bg-emerald-950/40 dark:text-emerald-400"
+                    ? "bg-mint/10 text-mint  "
+                    : "bg-emerald-500/10 text-emerald-400  "
             )}>
               {hasExpiry ? (
                 <CalendarClock className="h-3.5 w-3.5 flex-shrink-0" />

@@ -53,7 +53,7 @@ export default function PublicMediaGrid({ gridLayout, loading = false }: PublicM
       <section className="py-20 bg-gradient-to-br from-muted/30 to-muted/20">
         <div className="container mx-auto px-4">
           <div className="text-center">
-            <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto"></div>
+            <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-mint mx-auto"></div>
             <p className="text-muted-foreground mt-4">Loading media grid...</p>
           </div>
         </div>
@@ -111,7 +111,7 @@ export default function PublicMediaGrid({ gridLayout, loading = false }: PublicM
                   ) : (
                     <div className="w-full h-full bg-gradient-to-br from-muted/50 via-muted/30 to-muted/50 flex items-center justify-center p-2">
                       <div className="text-center">
-                        <div className="w-8 h-8 bg-gradient-to-br from-[#5B7FFF] to-purple-600 rounded-full flex items-center justify-center mx-auto mb-2 shadow-lg">
+                        <div className="w-8 h-8 bg-gradient-to-br from-[#00E5A0] to-purple-600 rounded-full flex items-center justify-center mx-auto mb-2 shadow-lg">
                           <ImageIcon className="h-4 w-4 text-white" />
                         </div>
                         <h3 className="font-semibold text-card-foreground mb-1 text-xs leading-tight">

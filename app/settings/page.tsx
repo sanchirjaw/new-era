@@ -91,14 +91,14 @@ export default function SettingsPage() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-gray-50">
+      <div className="min-h-screen bg-muted/50">
         <Header />
         <div className="container mx-auto px-4 py-8">
           <div className="animate-pulse">
-            <div className="h-8 bg-gray-200 rounded w-1/4 mb-6"></div>
+            <div className="h-8 bg-muted rounded w-1/4 mb-6"></div>
             <div className="space-y-4">
               {[...Array(3)].map((_, i) => (
-                <div key={i} className="bg-gray-200 h-32 rounded"></div>
+                <div key={i} className="bg-muted h-32 rounded"></div>
               ))}
             </div>
           </div>
@@ -110,11 +110,11 @@ export default function SettingsPage() {
 
   if (!user) {
     return (
-      <div className="min-h-screen bg-gray-50">
+      <div className="min-h-screen bg-muted/50">
         <Header />
         <div className="container mx-auto px-4 py-8 text-center">
           <h1 className="text-2xl font-bold mb-4">Нэвтрэх шаардлагатай</h1>
-          <p className="text-gray-600 mb-6">Энэ хуудсыг үзэхийн тулд нэвтэрнэ үү.</p>
+          <p className="text-muted-foreground mb-6">Энэ хуудсыг үзэхийн тулд нэвтэрнэ үү.</p>
           <Link href="/login">
             <Button>Нэвтрэх</Button>
           </Link>
@@ -125,14 +125,14 @@ export default function SettingsPage() {
   }
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen bg-muted/50">
       <Header />
       
       <div className="container mx-auto px-4 py-8">
         <div className="max-w-4xl mx-auto">
           <div className="mb-8">
-            <h1 className="text-3xl font-bold text-gray-900 mb-2">Тохиргоо</h1>
-            <p className="text-gray-600">Аккаунт болон аппликешний тохиргоог өөрчлөх</p>
+            <h1 className="text-3xl font-bold text-foreground mb-2">Тохиргоо</h1>
+            <p className="text-muted-foreground">Аккаунт болон аппликешний тохиргоог өөрчлөх</p>
           </div>
 
           <div className="space-y-6">
@@ -148,7 +148,7 @@ export default function SettingsPage() {
                 <div className="flex items-center justify-between">
                   <div>
                     <Label htmlFor="email-notifications">Имэйл мэдэгдэл</Label>
-                    <p className="text-sm text-gray-600">Шинэ хичээл болон мэдээллийн имэйл хүлээн авах</p>
+                    <p className="text-sm text-muted-foreground">Шинэ хичээл болон мэдээллийн имэйл хүлээн авах</p>
                   </div>
                   <Switch
                     id="email-notifications"
@@ -160,7 +160,7 @@ export default function SettingsPage() {
                 <div className="flex items-center justify-between">
                   <div>
                     <Label htmlFor="push-notifications">Push мэдэгдэл</Label>
-                    <p className="text-sm text-gray-600">Браузер дээрх мэдэгдэл хүлээн авах</p>
+                    <p className="text-sm text-muted-foreground">Браузер дээрх мэдэгдэл хүлээн авах</p>
                   </div>
                   <Switch
                     id="push-notifications"
@@ -172,7 +172,7 @@ export default function SettingsPage() {
                 <div className="flex items-center justify-between">
                   <div>
                     <Label htmlFor="course-notifications">Хичээлийн мэдэгдэл</Label>
-                    <p className="text-sm text-gray-600">Хичээлийн шинэчлэлт болон сануулга</p>
+                    <p className="text-sm text-muted-foreground">Хичээлийн шинэчлэлт болон сануулга</p>
                   </div>
                   <Switch
                     id="course-notifications"
@@ -184,7 +184,7 @@ export default function SettingsPage() {
                 <div className="flex items-center justify-between">
                   <div>
                     <Label htmlFor="marketing-notifications">Маркетингийн мэдэгдэл</Label>
-                    <p className="text-sm text-gray-600">Урамшуулал болон шинэ бүтээгдэхүүний мэдээ</p>
+                    <p className="text-sm text-muted-foreground">Урамшуулал болон шинэ бүтээгдэхүүний мэдээ</p>
                   </div>
                   <Switch
                     id="marketing-notifications"
@@ -207,7 +207,7 @@ export default function SettingsPage() {
                 <div className="flex items-center justify-between">
                   <div>
                     <Label htmlFor="profile-visible">Профайл харагдах эрх</Label>
-                    <p className="text-sm text-gray-600">Бусад хэрэглэгчид таны профайлыг харах боломж</p>
+                    <p className="text-sm text-muted-foreground">Бусад хэрэглэгчид таны профайлыг харах боломж</p>
                   </div>
                   <Switch
                     id="profile-visible"
@@ -219,7 +219,7 @@ export default function SettingsPage() {
                 <div className="flex items-center justify-between">
                   <div>
                     <Label htmlFor="show-progress">Явцыг харуулах</Label>
-                    <p className="text-sm text-gray-600">Суралцах явцыг бусадад харуулах</p>
+                    <p className="text-sm text-muted-foreground">Суралцах явцыг бусадад харуулах</p>
                   </div>
                   <Switch
                     id="show-progress"
@@ -231,7 +231,7 @@ export default function SettingsPage() {
                 <div className="flex items-center justify-between">
                   <div>
                     <Label htmlFor="show-certificates">Гэрчилгээ харуулах</Label>
-                    <p className="text-sm text-gray-600">Олж авсан гэрчилгээнүүдээ бусадад харуулах</p>
+                    <p className="text-sm text-muted-foreground">Олж авсан гэрчилгээнүүдээ бусадад харуулах</p>
                   </div>
                   <Switch
                     id="show-certificates"
@@ -256,7 +256,7 @@ export default function SettingsPage() {
                     <Label htmlFor="theme">Загвар</Label>
                     <select
                       id="theme"
-                      className="w-full p-2 border border-gray-300 rounded-md"
+                      className="w-full p-2 border border-line-strong rounded-md"
                       value={settings.preferences.theme}
                       onChange={(e) => setSettings(prev => ({
                         ...prev,
@@ -273,7 +273,7 @@ export default function SettingsPage() {
                     <Label htmlFor="language">Хэл</Label>
                     <select
                       id="language"
-                      className="w-full p-2 border border-gray-300 rounded-md"
+                      className="w-full p-2 border border-line-strong rounded-md"
                       value={settings.preferences.language}
                       onChange={(e) => setSettings(prev => ({
                         ...prev,
@@ -342,17 +342,17 @@ export default function SettingsPage() {
             </Card>
 
             {/* Danger Zone */}
-            <Card className="border-red-200">
+            <Card className="border-red-500/30">
               <CardHeader>
-                <CardTitle className="flex items-center gap-2 text-red-600">
+                <CardTitle className="flex items-center gap-2 text-red-400">
                   <AlertTriangle className="w-5 h-5" />
                   Аюултай бүс
                 </CardTitle>
               </CardHeader>
               <CardContent>
-                <div className="bg-red-50 p-4 rounded-lg">
-                  <h3 className="font-semibold text-red-800 mb-2">Аккаунт устгах</h3>
-                  <p className="text-red-700 text-sm mb-4">
+                <div className="bg-red-500/10 p-4 rounded-lg">
+                  <h3 className="font-semibold text-red-300 mb-2">Аккаунт устгах</h3>
+                  <p className="text-red-400 text-sm mb-4">
                     Аккаунтыг устгасны дараа бүх мэдээлэл алдагдана. Энэ үйлдэл буцаах боломжгүй.
                   </p>
                   <Button 

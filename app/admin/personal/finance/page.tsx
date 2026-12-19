@@ -112,19 +112,19 @@ export default function FinancePage() {
   }
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen bg-muted/50">
       {/* Hero */}
-      <div className="bg-gradient-to-br from-[#1a1f36] via-[#23294a] to-[#1e2d4a] px-6 pt-10 pb-20">
+      <div className="bg-void-2 border-b border-line px-6 pt-10 pb-20">
         <div className="max-w-5xl mx-auto">
-          <Link href="/admin/personal" className="inline-flex items-center gap-1.5 text-slate-400 hover:text-white text-sm mb-6 transition-colors">
+          <Link href="/admin/personal" className="inline-flex items-center gap-1.5 text-muted-foreground hover:text-white text-sm mb-6 transition-colors">
             <ChevronLeft className="h-4 w-4" /> Хувийн орон зай
           </Link>
 
           <div className="flex items-center justify-between mb-6">
             <div>
               <div className="flex items-center gap-2 mb-1">
-                <Wallet className="h-5 w-5 text-indigo-300" />
-                <span className="text-indigo-300 text-sm font-medium">Санхүү</span>
+                <Wallet className="h-5 w-5 text-mint" />
+                <span className="text-mint text-sm font-medium">Санхүү</span>
               </div>
               <h1 className="text-2xl font-bold text-white">Орлого & Зарлага</h1>
             </div>
@@ -139,7 +139,7 @@ export default function FinancePage() {
           {/* KPI row */}
           <div className="grid grid-cols-3 gap-4">
             <div className="bg-white/10 backdrop-blur-sm rounded-2xl p-4 border border-white/10">
-              <p className="text-slate-400 text-xs mb-1">Үлдэгдэл</p>
+              <p className="text-muted-foreground text-xs mb-1">Үлдэгдэл</p>
               <p className={`text-xl font-bold ${balance >= 0 ? "text-white" : "text-rose-400"}`}>{fmt(balance)}</p>
             </div>
             <div className="bg-emerald-500/20 backdrop-blur-sm rounded-2xl p-4 border border-emerald-500/20">
@@ -159,7 +159,7 @@ export default function FinancePage() {
           {/* Chart + Categories */}
           <div className="flex flex-col gap-4">
             {/* Chart card */}
-            <div className="bg-gradient-to-br from-[#1a1f36] to-[#23294a] rounded-3xl p-5">
+            <div className="bg-void-2 border border-line rounded-3xl p-5">
               <p className="text-white/70 text-xs font-medium mb-3">Сарын динамик</p>
               {items.length > 0 ? <SparkBar items={items} /> : (
                 <div className="h-20 flex items-center justify-center text-white/30 text-xs">Мэдээлэл байхгүй</div>
@@ -171,17 +171,17 @@ export default function FinancePage() {
             </div>
 
             {/* Categories */}
-            <div className="bg-white rounded-3xl p-5 shadow-sm border border-gray-100">
-              <p className="text-sm font-semibold text-gray-800 mb-4">Зарлагын ангилал</p>
+            <div className="bg-card rounded-3xl p-5 shadow-sm border border-border">
+              <p className="text-sm font-semibold text-foreground mb-4">Зарлагын ангилал</p>
               {catBreakdown.length === 0 ? (
-                <p className="text-xs text-gray-400 text-center py-4">Мэдээлэл байхгүй</p>
+                <p className="text-xs text-muted-foreground text-center py-4">Мэдээлэл байхгүй</p>
               ) : catBreakdown.map(([cat, amt]) => (
                 <div key={cat} className="mb-3">
                   <div className="flex justify-between mb-1">
-                    <span className="text-xs text-gray-600">{CAT_EMOJI[cat] || "📦"} {cat}</span>
-                    <span className="text-xs font-medium text-gray-700">{fmt(amt)}</span>
+                    <span className="text-xs text-muted-foreground">{CAT_EMOJI[cat] || "📦"} {cat}</span>
+                    <span className="text-xs font-medium text-grey">{fmt(amt)}</span>
                   </div>
-                  <div className="h-1.5 bg-gray-100 rounded-full">
+                  <div className="h-1.5 bg-muted rounded-full">
                     <div className="h-1.5 bg-rose-400 rounded-full" style={{ width: `${(amt / totalExpense) * 100}%` }} />
                   </div>
                 </div>
@@ -190,16 +190,16 @@ export default function FinancePage() {
           </div>
 
           {/* Transaction list */}
-          <div className="lg:col-span-2 bg-white rounded-3xl shadow-sm border border-gray-100 overflow-hidden">
+          <div className="lg:col-span-2 bg-card rounded-3xl shadow-sm border border-border overflow-hidden">
             {/* Filter tabs */}
-            <div className="flex items-center gap-1 p-4 border-b border-gray-100">
-              <Filter className="h-4 w-4 text-gray-400 mr-1" />
+            <div className="flex items-center gap-1 p-4 border-b border-border">
+              <Filter className="h-4 w-4 text-muted-foreground mr-1" />
               {(["all", "income", "expense"] as const).map(f => (
                 <button
                   key={f}
                   onClick={() => setFilter(f)}
                   className={`px-3 py-1.5 rounded-xl text-xs font-medium transition-colors ${
-                    filter === f ? "bg-gray-900 text-white" : "text-gray-500 hover:bg-gray-100"
+                    filter === f ? "bg-void-2 text-white" : "text-muted-foreground hover:bg-muted"
                   }`}
                 >
                   {f === "all" ? "Бүгд" : f === "income" ? "Орлого" : "Зарлага"}
@@ -208,33 +208,33 @@ export default function FinancePage() {
             </div>
 
             {loading ? (
-              <div className="flex items-center justify-center h-48 text-gray-400 text-sm">Ачааллаж байна...</div>
+              <div className="flex items-center justify-center h-48 text-muted-foreground text-sm">Ачааллаж байна...</div>
             ) : filtered.length === 0 ? (
-              <div className="flex flex-col items-center justify-center h-48 text-gray-400">
+              <div className="flex flex-col items-center justify-center h-48 text-muted-foreground">
                 <Wallet className="h-8 w-8 mb-2 opacity-30" />
                 <p className="text-sm">Бүртгэл байхгүй байна</p>
               </div>
             ) : (
               <div className="divide-y divide-gray-50 max-h-[500px] overflow-y-auto">
                 {filtered.map(item => (
-                  <div key={item._id} className="group flex items-center gap-3 px-5 py-3.5 hover:bg-gray-50 transition-colors">
+                  <div key={item._id} className="group flex items-center gap-3 px-5 py-3.5 hover:bg-muted/50 transition-colors">
                     <div className={`w-8 h-8 rounded-xl flex items-center justify-center flex-shrink-0 ${
-                      item.type === "income" ? "bg-emerald-50 text-emerald-600" : "bg-rose-50 text-rose-500"
+                      item.type === "income" ? "bg-emerald-500/10 text-emerald-400" : "bg-rose-500/10 text-rose-500"
                     }`}>
                       {item.type === "income" ? <ArrowUpRight className="h-4 w-4" /> : <ArrowDownRight className="h-4 w-4" />}
                     </div>
                     <div className="flex-1 min-w-0">
-                      <p className="text-sm font-medium text-gray-800 truncate">{item.description}</p>
-                      <p className="text-xs text-gray-400">
+                      <p className="text-sm font-medium text-foreground truncate">{item.description}</p>
+                      <p className="text-xs text-muted-foreground">
                         {CAT_EMOJI[item.category] || "📦"} {item.category} · {new Date(item.date).toLocaleDateString("mn-MN")}
                       </p>
                     </div>
-                    <p className={`text-sm font-semibold flex-shrink-0 ${item.type === "income" ? "text-emerald-600" : "text-rose-500"}`}>
+                    <p className={`text-sm font-semibold flex-shrink-0 ${item.type === "income" ? "text-emerald-400" : "text-rose-500"}`}>
                       {item.type === "income" ? "+" : "-"}{fmt(item.amount)}
                     </p>
                     <button
                       onClick={() => handleDelete(item._id)}
-                      className="opacity-0 group-hover:opacity-100 transition-opacity text-gray-300 hover:text-rose-400"
+                      className="opacity-0 group-hover:opacity-100 transition-opacity text-grey hover:text-rose-400"
                     >
                       <X className="h-4 w-4" />
                     </button>
@@ -249,14 +249,14 @@ export default function FinancePage() {
       {/* Add Modal */}
       {showForm && (
         <div className="fixed inset-0 bg-black/40 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-          <div className="bg-white rounded-3xl shadow-2xl w-full max-w-md p-6">
+          <div className="bg-card rounded-3xl shadow-2xl w-full max-w-md p-6">
             <div className="flex items-center justify-between mb-5">
-              <h3 className="text-lg font-bold text-gray-900">Бүртгэл нэмэх</h3>
-              <button onClick={() => setShowForm(false)} className="text-gray-400 hover:text-gray-600"><X className="h-5 w-5" /></button>
+              <h3 className="text-lg font-bold text-foreground">Бүртгэл нэмэх</h3>
+              <button onClick={() => setShowForm(false)} className="text-muted-foreground hover:text-muted-foreground"><X className="h-5 w-5" /></button>
             </div>
 
             {/* Type toggle */}
-            <div className="flex gap-2 mb-4 bg-gray-100 p-1 rounded-2xl">
+            <div className="flex gap-2 mb-4 bg-muted p-1 rounded-2xl">
               {(["income", "expense"] as const).map(t => (
                 <button
                   key={t}
@@ -264,7 +264,7 @@ export default function FinancePage() {
                   className={`flex-1 py-2 rounded-xl text-sm font-medium transition-colors ${
                     form.type === t
                       ? t === "income" ? "bg-emerald-500 text-white shadow" : "bg-rose-500 text-white shadow"
-                      : "text-gray-500"
+                      : "text-muted-foreground"
                   }`}
                 >
                   {t === "income" ? "Орлого" : "Зарлага"}
@@ -274,47 +274,47 @@ export default function FinancePage() {
 
             <div className="space-y-3">
               <div>
-                <label className="block text-xs font-medium text-gray-600 mb-1">Дүн (₮)</label>
+                <label className="block text-xs font-medium text-muted-foreground mb-1">Дүн (₮)</label>
                 <input
                   type="number" placeholder="0"
                   value={form.amount} onChange={e => setForm(f => ({ ...f, amount: e.target.value }))}
-                  className="w-full border border-gray-200 rounded-2xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-300"
+                  className="w-full border border-border rounded-2xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-mint/40"
                 />
               </div>
               <div>
-                <label className="block text-xs font-medium text-gray-600 mb-1">Тайлбар</label>
+                <label className="block text-xs font-medium text-muted-foreground mb-1">Тайлбар</label>
                 <input
                   type="text" placeholder="Юунд зориулсан бэ?"
                   value={form.description} onChange={e => setForm(f => ({ ...f, description: e.target.value }))}
-                  className="w-full border border-gray-200 rounded-2xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-300"
+                  className="w-full border border-border rounded-2xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-mint/40"
                 />
               </div>
               <div>
-                <label className="block text-xs font-medium text-gray-600 mb-1">Ангилал</label>
+                <label className="block text-xs font-medium text-muted-foreground mb-1">Ангилал</label>
                 <select
                   value={form.category} onChange={e => setForm(f => ({ ...f, category: e.target.value }))}
-                  className="w-full border border-gray-200 rounded-2xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-300 bg-white"
+                  className="w-full border border-border rounded-2xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-mint/40 bg-card"
                 >
                   {FIN_CATEGORIES.map(c => <option key={c}>{c}</option>)}
                 </select>
               </div>
               <div>
-                <label className="block text-xs font-medium text-gray-600 mb-1">Огноо</label>
+                <label className="block text-xs font-medium text-muted-foreground mb-1">Огноо</label>
                 <input
                   type="date"
                   value={form.date} onChange={e => setForm(f => ({ ...f, date: e.target.value }))}
-                  className="w-full border border-gray-200 rounded-2xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-300"
+                  className="w-full border border-border rounded-2xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-mint/40"
                 />
               </div>
             </div>
 
             <div className="flex gap-3 mt-5">
-              <button onClick={() => setShowForm(false)} className="flex-1 py-2.5 border border-gray-200 rounded-2xl text-sm text-gray-600 hover:bg-gray-50">
+              <button onClick={() => setShowForm(false)} className="flex-1 py-2.5 border border-border rounded-2xl text-sm text-muted-foreground hover:bg-muted/50">
                 Болих
               </button>
               <button
                 onClick={handleSave} disabled={saving}
-                className="flex-1 py-2.5 bg-gray-900 text-white rounded-2xl text-sm font-medium hover:bg-gray-700 disabled:opacity-50"
+                className="flex-1 py-2.5 bg-void-2 text-white rounded-2xl text-sm font-medium hover:bg-line-strong disabled:opacity-50"
               >
                 {saving ? "Хадгалж байна..." : "Хадгалах"}
               </button>

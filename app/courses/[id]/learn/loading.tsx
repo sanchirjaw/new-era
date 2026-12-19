@@ -5,7 +5,7 @@ import { Skeleton } from "@/components/ui/skeleton"
 
 export default function LearnLoading() {
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen bg-muted/50">
       <Header />
 
       <div className="container mx-auto px-4 py-8">
@@ -45,7 +45,7 @@ export default function LearnLoading() {
               <CardContent>
                 <div className="space-y-2">
                   {[1, 2, 3, 4, 5].map((i) => (
-                    <div key={i} className="p-3 rounded-lg border border-gray-200">
+                    <div key={i} className="p-3 rounded-lg border border-border">
                       <div className="flex items-center justify-between mb-2">
                         <div className="flex items-center gap-2">
                           <Skeleton className="h-4 w-4" />

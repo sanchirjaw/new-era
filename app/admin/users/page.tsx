@@ -353,7 +353,7 @@ export default function AdminUsers() {
   if (loading) {
     return (
       <div className="flex items-center justify-center h-64">
-        <div className="animate-spin rounded-full h-32 w-32 border-b-2 border-blue-600"></div>
+        <div className="animate-spin rounded-full h-32 w-32 border-b-2 border-mint"></div>
       </div>
     )
   }
@@ -362,8 +362,8 @@ export default function AdminUsers() {
     <div className="space-y-6">
       {/* Header */}
       <div>
-        <h1 className="text-3xl font-bold text-gray-900">Хэрэглэгчид</h1>
-        <p className="text-gray-600">Системийн бүх хэрэглэгчдийн жагсаалт</p>
+        <h1 className="text-3xl font-bold text-foreground">Хэрэглэгчид</h1>
+        <p className="text-muted-foreground">Системийн бүх хэрэглэгчдийн жагсаалт</p>
       </div>
 
       {/* Main Content */}
@@ -434,7 +434,7 @@ export default function AdminUsers() {
           {/* Search Bar */}
           <div className="flex items-center gap-3 mb-6">
             <div className="relative flex-1">
-              <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-4 w-4" />
+              <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground h-4 w-4" />
               <Input
                 placeholder="Хэрэглэгч хайх..."
                 value={searchTerm}
@@ -446,7 +446,7 @@ export default function AdminUsers() {
               <Button
                 variant="outline"
                 size="sm"
-                className="text-orange-600 border-orange-200 hover:bg-orange-50 whitespace-nowrap"
+                className="text-amber-300 border-amber-400/30 hover:bg-amber-400/10 whitespace-nowrap"
                 onClick={sendReminderEmails}
               >
                 📧 {users.filter(u => isOldNoAccess(u)).length}-д сануулга
@@ -456,7 +456,7 @@ export default function AdminUsers() {
               <Button
                 variant="outline"
                 size="sm"
-                className="text-red-600 border-red-200 hover:bg-red-50 whitespace-nowrap"
+                className="text-red-400 border-red-500/30 hover:bg-red-500/10 whitespace-nowrap"
                 onClick={async () => {
                   const noAccessUsers = users.filter(u => u.role !== "admin" && (u.enrolledCourses?.length || 0) === 0)
                   if (!confirm(`Access-гүй ${noAccessUsers.length} хэрэглэгчийг устгах уу?`)) return
@@ -475,7 +475,7 @@ export default function AdminUsers() {
           {/* Users List */}
           <div className="space-y-4">
             {filteredUsers.length === 0 ? (
-              <div className="text-center py-8 text-gray-500">No users found</div>
+              <div className="text-center py-8 text-muted-foreground">No users found</div>
             ) : (
               filteredUsers.map((user, idx) => {
                 const hasAccess = (user.enrolledCourses?.length || 0) > 0
@@ -485,19 +485,19 @@ export default function AdminUsers() {
                 <div key={user._id}>
                 {showDivider && (
                   <div className="flex items-center gap-3 my-2">
-                    <div className="h-px flex-1 bg-gray-200" />
-                    <span className="text-xs text-gray-400">Сурагчид</span>
-                    <div className="h-px flex-1 bg-gray-200" />
+                    <div className="h-px flex-1 bg-muted" />
+                    <span className="text-xs text-muted-foreground">Сурагчид</span>
+                    <div className="h-px flex-1 bg-muted" />
                   </div>
                 )}
-                <div className={`flex items-center justify-between p-4 border rounded-lg border-l-4 ${
+                <div className={`flex items-center justify-between p-4 border rounded-2xl ${
                   user.role === "admin"
-                    ? "border-l-red-500 bg-red-50/40"
+                    ? "border-violet/40 bg-violet/[0.06]"
                     : hasAccess
-                    ? "border-l-green-500 bg-green-50/30"
+                    ? "border-mint/30 bg-mint/[0.04]"
                     : isOldNoAccess(user)
-                    ? "border-l-orange-400 bg-orange-50/30"
-                    : "border-l-gray-200"
+                    ? "border-amber-400/30 bg-amber-400/[0.05]"
+                    : "border-border bg-card"
                 }`}>
                   <div className="flex items-center gap-4">
                     <Avatar>
@@ -506,7 +506,7 @@ export default function AdminUsers() {
                     </Avatar>
                     <div>
                       <h3 className="font-medium">{user.name}</h3>
-                      <p className="text-sm text-gray-500">{user.email}</p>
+                      <p className="text-sm text-muted-foreground">{user.email}</p>
                       <div className="flex items-center gap-2 mt-1 flex-wrap">
                         <Badge variant={user.role === "admin" ? "destructive" : "secondary"}>
                           {user.role}
@@ -519,7 +519,7 @@ export default function AdminUsers() {
                           {user.enrolledCourses?.length || 0} courses
                         </Badge>
                         {!hasAccess && user.createdAt && (
-                          <span className={`text-xs ${isOldNoAccess(user) ? "text-orange-500 font-medium" : "text-gray-400"}`}>
+                          <span className={`text-xs ${isOldNoAccess(user) ? "text-amber-300 font-medium" : "text-muted-foreground"}`}>
                             {isOldNoAccess(user) ? "⚠️" : "🕐"} {new Date(user.createdAt).toLocaleDateString("mn-MN")} нэгдсэн
                           </span>
                         )}
@@ -527,7 +527,7 @@ export default function AdminUsers() {
                       {/* Show enrolled courses with expiry */}
                       {user.enrolledCourses && user.enrolledCourses.length > 0 && (
                         <div className="mt-2">
-                          <p className="text-xs text-gray-500 mb-1">Элссэн хичээлүүд:</p>
+                          <p className="text-xs text-muted-foreground mb-1">Элссэн хичээлүүд:</p>
                           <div className="flex flex-wrap gap-1">
                             {getUserEnrolledCourses(user).map(course => {
                               const expiry = user.enrollmentExpiries?.[course._id]
@@ -542,7 +542,7 @@ export default function AdminUsers() {
                                   </Badge>
                                   <button
                                     onClick={() => handleRevokeCourse(user._id, course._id, course.title)}
-                                    className="ml-0.5 text-gray-400 hover:text-red-500 transition-colors"
+                                    className="ml-0.5 text-muted-foreground hover:text-red-400 transition-colors"
                                     title="Эрх хасах"
                                   >
                                     <X className="w-3 h-3" />
@@ -664,7 +664,7 @@ export default function AdminUsers() {
                   const v = parseInt(e.target.value) || 0
                   setCourseAccessData(prev => ({ ...prev, durationMonths: v === 0 ? null : v }))
                 }}
-                className="mt-1 w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="mt-1 w-full border border-line-strong rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-mint"
                 placeholder="0 = насан туршид"
               />
               <p className="text-xs mt-1" style={{ color: courseAccessData.durationMonths ? "#2563eb" : "#16a34a" }}>
@@ -717,7 +717,7 @@ export default function AdminUsers() {
               <Button
                 onClick={handleCourseAccess}
                 disabled={courseAccessData.durationMonths === undefined}
-                className="bg-blue-600 hover:bg-blue-700 text-white"
+                className="bg-mint hover:bg-mint text-void"
               >
                 Хандах эрх олгох
               </Button>

@@ -53,16 +53,16 @@ export default function AdminLogin() {
   }
 
   return (
-    <div className="min-h-screen bg-gray-50 flex items-center justify-center p-4">
+    <div className="min-h-screen bg-muted/50 flex items-center justify-center p-4">
       <div className="w-full max-w-md">
         <div className="text-center mb-8">
           <div className="flex items-center justify-center mb-4">
-            <div className="bg-blue-600 p-3 rounded-full">
+            <div className="bg-mint p-3 rounded-full">
               <Shield className="h-8 w-8 text-white" />
             </div>
           </div>
-          <h1 className="text-2xl font-bold text-gray-900">Админ нэвтрэх</h1>
-          <p className="text-gray-600 mt-2">Удирдлагын системд нэвтэрнэ үү</p>
+          <h1 className="text-2xl font-bold text-foreground">Админ нэвтрэх</h1>
+          <p className="text-muted-foreground mt-2">Удирдлагын системд нэвтэрнэ үү</p>
         </div>
 
         <Card className="shadow-lg border-0">
@@ -83,7 +83,7 @@ export default function AdminLogin() {
                 <Input
                   id="email"
                   type="email"
-                  placeholder="admin@newera.mn"
+                  placeholder="admin@edunewera.mn"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   required
@@ -104,10 +104,10 @@ export default function AdminLogin() {
                 />
               </div>
 
-              <Button type="submit" className="w-full h-11 bg-blue-600 hover:bg-blue-700" disabled={loading}>
+              <Button type="submit" className="w-full h-11 bg-mint hover:bg-mint" disabled={loading}>
                 {loading ? (
                   <div className="flex items-center gap-2">
-                    <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                    <div className="w-4 h-4 border-2 border-line border-t-transparent rounded-full animate-spin" />
                     Нэвтэрч байна...
                   </div>
                 ) : (
@@ -122,7 +122,7 @@ export default function AdminLogin() {
         </Card>
 
         <div className="text-center mt-6">
-          <p className="text-sm text-gray-600">© 2026 NeraV2 AI Studio</p>
+          <p className="text-sm text-muted-foreground">© 2026 NeraV2 AI Studio</p>
         </div>
       </div>
     </div>

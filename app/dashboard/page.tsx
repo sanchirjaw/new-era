@@ -2,10 +2,11 @@
 
 import { useEffect, useState } from "react"
 import Link from "next/link"
-import { Button } from "@/components/ui/button"
-import { Card, CardContent } from "@/components/ui/card"
 import { Header } from "@/components/header"
-import { BookOpen, Play } from "lucide-react"
+import { Footer } from "@/components/footer"
+import { BookOpen, Play, RefreshCw, Clock } from "lucide-react"
+import { AI_COURSE_ID } from "@/lib/site"
+import { filmPoster } from "@/lib/films"
 import type { Course } from "@/lib/types"
 import { useAuth } from "@/lib/hooks/useAuth"
 import { useRouter } from "next/navigation"
@@ -26,7 +27,7 @@ interface Stats {
 }
 
 export default function DashboardPage() {
-  const { refreshUser } = useAuth()
+  const { user } = useAuth()
   const [courses, setCourses] = useState<CourseWithProgress[]>([])
   const [stats, setStats] = useState<Stats | null>(null)
   const [loading, setLoading] = useState(true)
@@ -109,108 +110,140 @@ export default function DashboardPage() {
 
 
 
-  if (loading) {
-    return (
-      <div className="min-h-screen bg-background">
-        <Header />
-        <div className="container mx-auto px-4 py-8">
-          <div className="text-center">Ачааллаж байна...</div>
-        </div>
-      </div>
-    )
+  const refresh = async () => {
+    try {
+      setLoading(true)
+      const [coursesRes, statsRes] = await Promise.all([fetch("/api/auth/my-courses"), fetch("/api/auth/my-stats")])
+      if (coursesRes.ok && statsRes.ok) {
+        const [coursesData, statsData] = await Promise.all([coursesRes.json(), statsRes.json()])
+        setCourses(coursesData.courses || [])
+        setStats(statsData.stats)
+      }
+    } catch (error) {
+      console.error("Manual refresh error:", error)
+    } finally {
+      setLoading(false)
+    }
   }
 
+  const titleOf = (c: Course) => (c._id?.toString() === AI_COURSE_ID ? "AI сургалт" : c.title)
+  const [current, ...rest] = courses
+  const firstName = user?.name?.split(" ")[0]
+
   return (
-    <div className="min-h-screen bg-background">
+    <div className="min-h-screen bg-void text-offwhite">
       <Header />
-      <div className="container mx-auto px-4 py-8">
-        <div className="mb-8">
-          <h1
-            className="text-3xl font-black bg-clip-text text-transparent mb-2"
-            style={{ backgroundImage: "linear-gradient(135deg, #00E5A0 0%, #7B61FF 100%)" }}
-          >
-            Хяналтын самбар
-          </h1>
-          <p className="text-muted-foreground">Тавтай морилно уу! Таны суралцахуйн явц энд байна.</p>
-
-
-        </div>
-
-
-
-
-
-        {/* My Courses */}
-        <div className="mb-8">
-          <div className="flex items-center justify-between flex-wrap gap-2 mb-6">
-            <h2 className="text-2xl font-bold text-foreground">Миний элссэн хичээлүүд ({stats?.enrolledCourses || 0})</h2>
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={async () => {
-                try {
-                  setLoading(true)
-                  const [coursesRes, statsRes] = await Promise.all([
-                    fetch('/api/auth/my-courses'),
-                    fetch('/api/auth/my-stats')
-                  ])
-
-                  if (coursesRes.ok && statsRes.ok) {
-                    const [coursesData, statsData] = await Promise.all([
-                      coursesRes.json(),
-                      statsRes.json()
-                    ])
-
-                    setCourses(coursesData.courses || [])
-                    setStats(statsData.stats)
-                  }
-                } catch (error) {
-                  console.error("Manual refresh error:", error)
-                } finally {
-                  setLoading(false)
-                }
-              }}
-            >
-              🔄 Шинэчлэх
-            </Button>
+      <main className="mx-auto max-w-[1320px] px-4 pb-24 pt-10 sm:px-6 md:pt-14 lg:px-10">
+        <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
+          <div>
+            <h1 className="font-display text-[40px] font-black leading-none tracking-[-0.035em] sm:text-6xl">
+              {firstName ? `Сайн уу, ${firstName}` : "Миний хичээл"}
+            </h1>
+            <p className="mt-3 text-[17px] text-grey">Өнөөдөр нэг хичээл үзэхэд л хангалттай. Үргэлжлүүлье.</p>
           </div>
-          
-
-
-
-
-          {courses.length > 0 ? (
-            <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
-              {courses.map((course) => (
-                <CourseCard
-                  key={course._id}
-                  id={course._id?.toString() || ''}
-                  title={course.title}
-                  description={course.description}
-                  thumbnailUrl={course.thumbnailUrl}
-                  isEnrolled={true}
-                  expiresAt={course.expiresAt}
-                  progressPct={course.progress || 0}
-                  teacherBadge={course.category}
-                  onOpen={(id) => router.push(`/courses/${id}`)}
-                  onContinue={(id) => router.push(`/courses/${id}/learn`)}
-                />
-              ))}
-            </div>
-          ) : (
-            <Card className="text-center py-12">
-              <CardContent>
-                <BookOpen className="w-16 h-16 text-muted-foreground mx-auto mb-4" />
-                <h3 className="text-lg font-semibold text-foreground mb-2">Одоогоор элссэн хичээл байхгүй</h3>
-                <p className="text-muted-foreground mb-4">Хичээлд элсэж суралцахын аялалаа эхлүүлнэ үү.</p>
-                <Button asChild className="bg-mint text-void hover:bg-mint/90">
-                  <Link href="/courses">Боломжтой хичээлүүдийг үзэх</Link>
-                </Button>
-              </CardContent>
-            </Card>
-          )}
+          <button onClick={refresh} className="ne-btn-ghost self-start text-sm md:self-auto" disabled={loading}>
+            <RefreshCw className={`h-4 w-4 ${loading ? "animate-spin" : ""}`} />
+            Шинэчлэх
+          </button>
         </div>
-      </div>
+
+        {stats && (
+          <dl className="mt-10 grid grid-cols-3 overflow-hidden rounded-2xl border border-line">
+            {[
+              ["Элссэн хичээл", stats.enrolledCourses],
+              ["Дуусгасан хичээл", stats.completedLessons],
+              ["Дундаж явц", `${Math.round(stats.averageProgress || 0)}%`],
+            ].map(([k, v], i) => (
+              <div key={k as string} className={`px-4 py-5 sm:px-6 ${i ? "border-l border-line" : ""}`}>
+                <dt className="text-xs text-muted-foreground sm:text-sm">{k}</dt>
+                <dd className="mt-1 font-display text-2xl font-black tabular sm:text-3xl">{v}</dd>
+              </div>
+            ))}
+          </dl>
+        )}
+
+        {loading && courses.length === 0 ? (
+          <div className="mt-10 h-[320px] animate-pulse rounded-[24px] border border-line bg-void-2" />
+        ) : current ? (
+          <>
+            <h2 className="mb-5 mt-14 font-display text-2xl font-bold">Үргэлжлүүлэх</h2>
+            <article className="grid overflow-hidden rounded-[24px] border border-line bg-void-2 lg:grid-cols-[1.3fr_1fr]">
+              <Link href={`/courses/${current._id}/learn`} className="film-frame group aspect-video lg:aspect-auto lg:min-h-[340px]">
+                <img
+                  src={current.thumbnailUrl || filmPoster("robot-malchin")}
+                  alt=""
+                  className="absolute inset-0 transition-transform duration-700 group-hover:scale-[1.03]"
+                />
+                <span className="absolute inset-0 flex items-center justify-center bg-void/30">
+                  <span className="flex h-16 w-16 items-center justify-center rounded-full bg-mint text-void shadow-[0_12px_40px_-8px_rgba(0,229,160,0.6)] transition-transform group-hover:scale-110">
+                    <Play className="ml-1 h-7 w-7" fill="currentColor" />
+                  </span>
+                </span>
+              </Link>
+              <div className="flex flex-col p-6 sm:p-8">
+                <h3 className="font-display text-3xl font-black tracking-[-0.025em]">{titleOf(current)}</h3>
+                <div className="mt-6">
+                  <div className="mb-2 flex justify-between text-sm text-grey tabular">
+                    <span>Явц</span>
+                    <span className="font-semibold text-offwhite">{Math.round(current.progress || 0)}%</span>
+                  </div>
+                  <div className="h-2 overflow-hidden rounded-full bg-void-3">
+                    <div className="h-full rounded-full bg-mint" style={{ width: `${Math.round(current.progress || 0)}%` }} />
+                  </div>
+                </div>
+                {current.expiresAt && (
+                  <p className="mt-4 flex items-center gap-2 text-sm text-grey tabular">
+                    <Clock className="h-4 w-4 text-muted-foreground" />
+                    Хандалт {new Date(current.expiresAt).toLocaleDateString("mn-MN")} хүртэл
+                  </p>
+                )}
+                <div className="mt-auto flex flex-col gap-3 pt-8 sm:flex-row">
+                  <Link href={`/courses/${current._id}/learn`} className="ne-btn-primary">
+                    <Play className="h-4 w-4" fill="currentColor" />
+                    {(current.progress || 0) > 0 ? "Үргэлжлүүлэх" : "Эхлэх"}
+                  </Link>
+                  <Link href={`/courses/${current._id}`} className="ne-btn-ghost">
+                    Хичээлийн агуулга
+                  </Link>
+                </div>
+              </div>
+            </article>
+
+            {rest.length > 0 && (
+              <>
+                <h2 className="mb-5 mt-14 font-display text-2xl font-bold">Бусад хичээл</h2>
+                <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+                  {rest.map((course) => (
+                    <CourseCard
+                      key={course._id}
+                      id={course._id?.toString() || ""}
+                      title={titleOf(course)}
+                      description={course.description}
+                      thumbnailUrl={course.thumbnailUrl}
+                      isEnrolled={true}
+                      expiresAt={course.expiresAt}
+                      progressPct={course.progress || 0}
+                      teacherBadge={course.category}
+                      onOpen={(id) => router.push(`/courses/${id}`)}
+                      onContinue={(id) => router.push(`/courses/${id}/learn`)}
+                    />
+                  ))}
+                </div>
+              </>
+            )}
+          </>
+        ) : (
+          <div className="mt-12 rounded-[24px] border border-line bg-void-2 px-6 py-16 text-center">
+            <BookOpen className="mx-auto mb-4 h-12 w-12 text-muted-foreground" />
+            <h3 className="font-display text-2xl font-bold">Одоогоор элссэн хичээл алга</h3>
+            <p className="mx-auto mt-2 max-w-md text-grey">AI сургалтад элсээд өнөөдрөөс эхлээрэй.</p>
+            <Link href={`/courses/${AI_COURSE_ID}`} className="ne-btn-primary mt-6">
+              AI сургалт үзэх
+            </Link>
+          </div>
+        )}
+      </main>
+      <Footer />
     </div>
   )
 }

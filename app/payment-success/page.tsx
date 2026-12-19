@@ -45,33 +45,33 @@ export default function PaymentSuccessPage() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-gray-50">
+      <div className="min-h-screen bg-void">
         <Header />
         <div className="container mx-auto px-4 py-12">
-          <div className="text-center">Loading...</div>
+          <div className="text-center text-muted-foreground">Төлбөр шалгаж байна…</div>
         </div>
       </div>
     )
   }
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen bg-void">
       <Header />
-      <div className="container mx-auto px-4 py-12">
+      <div className="container mx-auto px-4 py-16">
         <div className="max-w-md mx-auto">
-          <Card>
+          <Card className="rounded-[24px] border-line bg-void-2">
             <CardContent className="p-8 text-center space-y-6">
-              <div className="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mx-auto">
-                <CheckCircle className="w-8 h-8 text-green-600" />
+              <div className="w-16 h-16 bg-mint rounded-full flex items-center justify-center mx-auto shadow-[0_12px_40px_-8px_rgba(0,229,160,0.6)]">
+                <CheckCircle className="w-8 h-8 text-void" />
               </div>
 
               <div>
-                <h1 className="text-2xl font-bold text-gray-900 mb-2">Төлбөр амжилттай!</h1>
-                <p className="text-gray-600">Таны төлбөр амжилттай төлөгдөж, хичээлд бүртгэгдлээ.</p>
+                <h1 className="font-display text-3xl font-black text-foreground mb-2">Төлбөр амжилттай!</h1>
+                <p className="text-grey">Таны төлбөр амжилттай төлөгдөж, хичээлд бүртгэгдлээ.</p>
               </div>
 
               {paymentDetails && (
-                <div className="bg-gray-50 p-4 rounded-lg">
+                <div className="bg-muted/50 p-4 rounded-lg">
                   <div className="text-sm space-y-2">
                     <div className="flex justify-between">
                       <span>Төлбөрийн дүн:</span>
@@ -79,19 +79,15 @@ export default function PaymentSuccessPage() {
                     </div>
                     <div className="flex justify-between">
                       <span>Төлөв:</span>
-                      <span className="font-medium text-green-600">Амжилттай</span>
+                      <span className="font-medium text-emerald-400">Амжилттай</span>
                     </div>
                   </div>
                 </div>
               )}
 
               <div className="space-y-3">
-                <Button asChild className="w-full bg-primary hover:bg-primary/90">
-                  <Link href="/dashboard">Миний хичээллүүд</Link>
-                </Button>
-                <Button asChild variant="outline" className="w-full bg-transparent">
-                  <Link href="/courses">Бусад хичээллүүд</Link>
-                </Button>
+                <Link href="/dashboard" className="ne-btn-primary w-full">Хичээлээ үзэж эхлэх</Link>
+                <Link href="/courses" className="ne-btn-ghost w-full">Бусад хичээлүүд</Link>
               </div>
             </CardContent>
           </Card>

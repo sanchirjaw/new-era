@@ -97,8 +97,7 @@ function RegisterForm() {
         <div className="w-full max-w-md space-y-8">
           <div className="text-center">
             <h2
-              className="text-3xl font-black bg-clip-text text-transparent"
-              style={{ backgroundImage: "linear-gradient(135deg, #00E5A0 0%, #7B61FF 100%)" }}
+              className="text-3xl font-display font-black tracking-[-0.03em] text-offwhite"
             >
               Бүртгүүлэх
             </h2>
@@ -152,7 +151,7 @@ function RegisterForm() {
               />
             </div>
             {error && (
-              <div className="text-red-600 text-sm text-center" aria-live="polite">{error}</div>
+              <div className="text-red-400 text-sm text-center" aria-live="polite">{error}</div>
             )}
             <Button
               type="submit"

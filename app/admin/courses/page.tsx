@@ -848,7 +848,7 @@ export default function AdminCourses() {
   if (loading) {
     return (
       <div className="flex items-center justify-center h-64">
-        <div className="animate-spin rounded-full h-32 w-32 border-b-2 border-blue-600"></div>
+        <div className="animate-spin rounded-full h-32 w-32 border-b-2 border-mint"></div>
       </div>
     )
   }
@@ -860,11 +860,11 @@ export default function AdminCourses() {
       <Dialog open={deleteConfirm.open} onOpenChange={open => setDeleteConfirm(prev => ({ ...prev, open }))}>
         <DialogContent className="max-w-sm">
           <DialogHeader>
-            <DialogTitle className="flex items-center gap-2 text-red-600">
+            <DialogTitle className="flex items-center gap-2 text-red-400">
               <Trash2 className="w-5 h-5" /> Устгах уу?
             </DialogTitle>
-            <DialogDescription className="text-gray-600 pt-1">
-              <span className="font-semibold text-gray-800">"{deleteConfirm.name}"</span>-г устгах гэж байна. Энэ үйлдлийг буцаах боломжгүй.
+            <DialogDescription className="text-muted-foreground pt-1">
+              <span className="font-semibold text-foreground">"{deleteConfirm.name}"</span>-г устгах гэж байна. Энэ үйлдлийг буцаах боломжгүй.
             </DialogDescription>
           </DialogHeader>
           <div className="flex gap-3 pt-2">
@@ -879,29 +879,29 @@ export default function AdminCourses() {
       </Dialog>
 
       <div>
-        <h1 className="text-3xl font-bold text-gray-900">Хичээл удирдах</h1>
-        <p className="text-gray-600">Хичээлүүдийг нэмэх, засах, устгах</p>
+        <h1 className="text-3xl font-bold text-foreground">Хичээл удирдах</h1>
+        <p className="text-muted-foreground">Хичээлүүдийг нэмэх, засах, устгах</p>
       </div>
 
       {/* Upload Status Banner */}
       {isUploadingInBackground && uploadStatus !== 'idle' && (
         <div className={`p-4 rounded-xl border ${
-          uploadStatus === 'done' ? 'bg-green-50 border-green-200' :
-          uploadStatus === 'error' ? 'bg-red-50 border-red-200' :
-          'bg-blue-50 border-blue-200'
+          uploadStatus === 'done' ? 'bg-emerald-500/10 border-emerald-500/30' :
+          uploadStatus === 'error' ? 'bg-red-500/10 border-red-500/30' :
+          'bg-mint/10 border-mint/30'
         }`}>
           <div className="flex items-center gap-3">
             {uploadStatus === 'done' ? (
-              <CheckCircle2 className="w-5 h-5 text-green-600 shrink-0" />
+              <CheckCircle2 className="w-5 h-5 text-emerald-400 shrink-0" />
             ) : uploadStatus === 'error' ? (
-              <AlertCircle className="w-5 h-5 text-red-500 shrink-0" />
+              <AlertCircle className="w-5 h-5 text-red-400 shrink-0" />
             ) : (
-              <div className="w-5 h-5 border-2 border-blue-600 border-t-transparent rounded-full animate-spin shrink-0" />
+              <div className="w-5 h-5 border-2 border-mint border-t-transparent rounded-full animate-spin shrink-0" />
             )}
             <div className="flex-1 min-w-0">
               <p className={`font-medium text-sm ${
-                uploadStatus === 'done' ? 'text-green-800' :
-                uploadStatus === 'error' ? 'text-red-700' : 'text-blue-800'
+                uploadStatus === 'done' ? 'text-emerald-300' :
+                uploadStatus === 'error' ? 'text-red-400' : 'text-mint'
               }`}>
                 {uploadStatus === 'done' ? 'Хичээл амжилттай нэмэгдлээ!' :
                  uploadStatus === 'error' ? 'Байршуулалт амжилтгүй боллоо' :
@@ -909,13 +909,13 @@ export default function AdminCourses() {
               </p>
               {uploadStatus === 'uploading' && (
                 <div className="mt-2">
-                  <div className="flex justify-between text-xs text-blue-600 mb-1">
+                  <div className="flex justify-between text-xs text-mint mb-1">
                     <span>Байршуулж байна</span>
                     <span>{uploadProgress}%</span>
                   </div>
-                  <div className="w-full bg-blue-100 rounded-full h-1.5">
+                  <div className="w-full bg-mint/15 rounded-full h-1.5">
                     <div
-                      className="bg-blue-600 h-1.5 rounded-full transition-all duration-300"
+                      className="bg-mint h-1.5 rounded-full transition-all duration-300"
                       style={{ width: `${uploadProgress}%` }}
                     />
                   </div>
@@ -1028,7 +1028,7 @@ export default function AdminCourses() {
                             <p className="text-xs text-muted-foreground">
                               {courseFormData.thumbnailFile ? (courseFormData.thumbnailFile.size / 1024 / 1024).toFixed(2) + ' MB' : ''}
                             </p>
-                            <p className="text-xs text-green-600 mt-1">
+                            <p className="text-xs text-emerald-400 mt-1">
                               ✓ Cloudinary рүү байршуулахад бэлэн
                             </p>
                           </div>
@@ -1089,8 +1089,8 @@ export default function AdminCourses() {
                             onClick={() => setCourseFormData({ ...courseFormData, level: lvl })}
                             className={`flex-1 py-2 rounded-lg border text-sm font-semibold transition-all ${
                               courseFormData.level === lvl
-                                ? "bg-blue-600 text-white border-blue-600"
-                                : "border-gray-300 text-gray-700 hover:border-blue-400"
+                                ? "bg-mint text-void border-mint"
+                                : "border-line-strong text-grey hover:border-mint/60"
                             }`}
                           >
                             {lvl === "beginner" ? "Анхан" : lvl === "intermediate" ? "Дунд" : "Ахисан"}
@@ -1117,7 +1117,7 @@ export default function AdminCourses() {
         <CardContent>
           <div className="flex items-center gap-4 mb-6">
             <div className="relative flex-1">
-              <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-4 w-4" />
+              <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground h-4 w-4" />
               <Input
                 placeholder="Q Хичээл хайх..."
                 value={searchTerm}
@@ -1129,21 +1129,21 @@ export default function AdminCourses() {
 
           <div className="space-y-4">
             {filteredCourses.length === 0 ? (
-              <div className="text-center py-8 text-gray-500">No courses found</div>
+              <div className="text-center py-8 text-muted-foreground">No courses found</div>
             ) : (
               filteredCourses.map((course) => (
                 <div key={course._id} className="border rounded-lg">
                   <div className="flex items-center justify-between p-4">
                     <div className="flex items-center gap-4">
-                      <BookOpen className="h-8 w-8 text-blue-600" />
+                      <BookOpen className="h-8 w-8 text-mint" />
                       <div>
                         <h3 className="font-medium text-lg">{course.title}</h3>
-                        <p className="text-sm text-gray-500">{course.description}</p>
-                        <div className="flex items-center gap-4 mt-2 text-sm text-gray-500">
+                        <p className="text-sm text-muted-foreground">{course.description}</p>
+                        <div className="flex items-center gap-4 mt-2 text-sm text-muted-foreground">
                           <span>Үнэ: ₮{course.price}</span>
                           <span>Дэд хичээл: {getCourseSubCourses(course._id).length}</span>
                           <span>Сурагчид: {course.enrolledCount}</span>
-                          <span className="font-semibold text-blue-600">
+                          <span className="font-semibold text-mint">
                             {course.accessDurationMonths
                               ? `⏱ ${course.accessDurationMonths} сар`
                               : "♾ Насан туршид"}
@@ -1189,16 +1189,16 @@ export default function AdminCourses() {
                         <Edit className="h-4 w-4" />
                       </Button>
 
-                      <Button variant="outline" size="sm" onClick={() => handleDeleteCourse(course._id)} className="border-red-200 text-red-500 hover:bg-red-50 hover:text-red-700 hover:border-red-300 px-3 py-2"><Trash2 className="h-4 w-4" /></Button>
+                      <Button variant="outline" size="sm" onClick={() => handleDeleteCourse(course._id)} className="border-red-500/30 text-red-400 hover:bg-red-500/10 hover:text-red-400 hover:border-red-500/40 px-3 py-2"><Trash2 className="h-4 w-4" /></Button>
                     </div>
                   </div>
 
                   {expandedCourses.has(course._id) && (
-                    <div className="border-t bg-gray-50 p-4">
+                    <div className="border-t bg-muted/50 p-4">
                       <div className="flex items-center justify-between mb-4">
                         <div className="flex items-center gap-2">
                           <BookOpen className="h-5 w-5 text-primary" />
-                          <h4 className="font-medium text-gray-800">Дэд хичээлүүд ({getCourseSubCourses(course._id).length})</h4>
+                          <h4 className="font-medium text-foreground">Дэд хичээлүүд ({getCourseSubCourses(course._id).length})</h4>
                         </div>
                         <div className="flex gap-2">
                           <Button
@@ -1241,8 +1241,8 @@ export default function AdminCourses() {
 
                       <div className="space-y-3">
                         {getCourseSubCourses(course._id).length === 0 ? (
-                          <div className="text-center py-6 text-gray-500">
-                            <BookOpen className="h-12 w-12 mx-auto mb-3 text-gray-300" />
+                          <div className="text-center py-6 text-muted-foreground">
+                            <BookOpen className="h-12 w-12 mx-auto mb-3 text-grey" />
                             <p className="mb-3">No sub-courses found</p>
                             <Button
                               variant="outline"
@@ -1258,7 +1258,7 @@ export default function AdminCourses() {
                           </div>
                         ) : (
                           getCourseSubCourses(course._id).map((subCourse, scIdx, scArr) => (
-                            <div key={subCourse._id} className="bg-white rounded border">
+                            <div key={subCourse._id} className="bg-card rounded border">
                               <div className="flex items-center justify-between p-3">
                                 <div className="flex items-center gap-2">
                                   {/* SubCourse ↑↓ reorder */}
@@ -1266,22 +1266,22 @@ export default function AdminCourses() {
                                     <button
                                       onClick={() => handleReorderSubCourse(subCourse._id, 'up', course._id)}
                                       disabled={scIdx === 0}
-                                      className="p-0.5 rounded hover:bg-gray-100 disabled:opacity-20 disabled:cursor-not-allowed transition-colors"
+                                      className="p-0.5 rounded hover:bg-muted disabled:opacity-20 disabled:cursor-not-allowed transition-colors"
                                     >
-                                      <ChevronUp className="w-3.5 h-3.5 text-gray-400" />
+                                      <ChevronUp className="w-3.5 h-3.5 text-muted-foreground" />
                                     </button>
                                     <button
                                       onClick={() => handleReorderSubCourse(subCourse._id, 'down', course._id)}
                                       disabled={scIdx === scArr.length - 1}
-                                      className="p-0.5 rounded hover:bg-gray-100 disabled:opacity-20 disabled:cursor-not-allowed transition-colors"
+                                      className="p-0.5 rounded hover:bg-muted disabled:opacity-20 disabled:cursor-not-allowed transition-colors"
                                     >
-                                      <ChevronDown className="w-3.5 h-3.5 text-gray-400" />
+                                      <ChevronDown className="w-3.5 h-3.5 text-muted-foreground" />
                                     </button>
                                   </div>
-                                  <BookOpen className="h-5 w-5 text-green-600 shrink-0" />
+                                  <BookOpen className="h-5 w-5 text-emerald-400 shrink-0" />
                                   <div>
                                     <h5 className="font-medium">{subCourse.title}</h5>
-                                    <p className="text-sm text-gray-500">{subCourse.description}</p>
+                                    <p className="text-sm text-muted-foreground">{subCourse.description}</p>
                                   </div>
                                 </div>
                                 <div className="flex items-center gap-2">
@@ -1309,29 +1309,29 @@ export default function AdminCourses() {
                                   >
                                     <Edit className="h-4 w-4" />
                                   </Button>
-                                  <Button variant="outline" size="sm" onClick={() => handleDeleteSubCourse(subCourse._id)} className="border-red-200 text-red-500 hover:bg-red-50 hover:text-red-700 hover:border-red-300 px-3 py-2"><Trash2 className="h-4 w-4" /></Button>
+                                  <Button variant="outline" size="sm" onClick={() => handleDeleteSubCourse(subCourse._id)} className="border-red-500/30 text-red-400 hover:bg-red-500/10 hover:text-red-400 hover:border-red-500/40 px-3 py-2"><Trash2 className="h-4 w-4" /></Button>
                                 </div>
                               </div>
 
                               {expandedSubCourses.has(subCourse._id) && (
-                                <div className="border-t bg-gray-50/60 p-3">
-                                  <p className="text-xs font-semibold text-gray-400 uppercase tracking-wide mb-2 px-1">
+                                <div className="border-t bg-void-3 p-3">
+                                  <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide mb-2 px-1">
                                     Хичээлүүд ({getSubCourseLessons(subCourse._id).length})
                                   </p>
                                   <div className="space-y-1.5">
                                     {getSubCourseLessons(subCourse._id).length === 0 ? (
-                                      <div className="text-center py-6 text-gray-400 text-sm">
-                                        <Video className="h-8 w-8 mx-auto mb-2 text-gray-200" />
+                                      <div className="text-center py-6 text-muted-foreground text-sm">
+                                        <Video className="h-8 w-8 mx-auto mb-2 text-grey" />
                                         <p>Хичээл байхгүй байна</p>
                                       </div>
                                     ) : (
                                       getSubCourseLessons(subCourse._id)
                                         .sort((a, b) => a.order - b.order)
                                         .map((lesson, lessonIdx, sortedArr) => (
-                                          <div key={lesson._id} className="flex items-center gap-2 px-2 py-2 bg-white rounded-lg border border-gray-100 hover:border-blue-200 hover:shadow-sm transition-all group">
+                                          <div key={lesson._id} className="flex items-center gap-2 px-2 py-2 bg-card rounded-lg border border-border hover:border-mint/30 hover:shadow-sm transition-all group">
 
                                             {/* Order number */}
-                                            <span className="text-xs font-mono text-gray-300 w-5 text-center shrink-0">
+                                            <span className="text-xs font-mono text-grey w-5 text-center shrink-0">
                                               {lesson.order}
                                             </span>
 
@@ -1340,16 +1340,16 @@ export default function AdminCourses() {
                                               <button
                                                 onClick={() => handleReorderLesson(lesson._id, 'up', subCourse._id)}
                                                 disabled={lessonIdx === 0}
-                                                className="p-0.5 rounded hover:bg-gray-100 disabled:opacity-20 disabled:cursor-not-allowed transition-colors"
+                                                className="p-0.5 rounded hover:bg-muted disabled:opacity-20 disabled:cursor-not-allowed transition-colors"
                                               >
-                                                <ChevronUp className="w-3.5 h-3.5 text-gray-500" />
+                                                <ChevronUp className="w-3.5 h-3.5 text-muted-foreground" />
                                               </button>
                                               <button
                                                 onClick={() => handleReorderLesson(lesson._id, 'down', subCourse._id)}
                                                 disabled={lessonIdx === sortedArr.length - 1}
-                                                className="p-0.5 rounded hover:bg-gray-100 disabled:opacity-20 disabled:cursor-not-allowed transition-colors"
+                                                className="p-0.5 rounded hover:bg-muted disabled:opacity-20 disabled:cursor-not-allowed transition-colors"
                                               >
-                                                <ChevronDown className="w-3.5 h-3.5 text-gray-500" />
+                                                <ChevronDown className="w-3.5 h-3.5 text-muted-foreground" />
                                               </button>
                                             </div>
 
@@ -1366,8 +1366,8 @@ export default function AdminCourses() {
                                                   <img src={lesson.thumbnailUrl} alt="" className="w-full h-full object-cover rounded border" />
                                                 )
                                               ) : (
-                                                <div className="w-14 h-9 bg-gray-100 rounded border flex items-center justify-center">
-                                                  <Video className="w-4 h-4 text-gray-300" />
+                                                <div className="w-14 h-9 bg-muted rounded border flex items-center justify-center">
+                                                  <Video className="w-4 h-4 text-grey" />
                                                 </div>
                                               )}
                                               <div className="absolute inset-0 bg-black/50 opacity-0 group-hover/thumb:opacity-100 rounded border flex items-center justify-center transition-opacity">
@@ -1388,14 +1388,14 @@ export default function AdminCourses() {
 
                                             {/* Title + description */}
                                             <div className="flex-1 min-w-0">
-                                              <p className="text-sm font-medium text-gray-900 truncate leading-snug">
+                                              <p className="text-sm font-medium text-foreground truncate leading-snug">
                                                 {lesson.title}
                                               </p>
                                               {lesson.description && (
-                                                <p className="text-xs text-gray-400 truncate">{lesson.description}</p>
+                                                <p className="text-xs text-muted-foreground truncate">{lesson.description}</p>
                                               )}
                                               {lesson.duration > 0 && (
-                                                <p className="text-xs text-gray-300">{lesson.duration} мин</p>
+                                                <p className="text-xs text-grey">{lesson.duration} мин</p>
                                               )}
                                             </div>
 
@@ -1405,8 +1405,8 @@ export default function AdminCourses() {
                                               title={lesson.isPreview ? 'Үнэгүй горим идэвхтэй — дарж унтраах' : 'Үнэгүй болгох'}
                                               className={`shrink-0 flex items-center gap-1 text-xs px-2 py-1 rounded-full border transition-all ${
                                                 lesson.isPreview
-                                                  ? 'bg-emerald-50 border-emerald-300 text-emerald-700 font-medium'
-                                                  : 'border-gray-200 text-gray-300 hover:border-gray-300 hover:text-gray-400'
+                                                  ? 'bg-emerald-500/10 border-emerald-300 text-emerald-400 font-medium'
+                                                  : 'border-border text-grey hover:border-line-strong hover:text-muted-foreground'
                                               }`}
                                             >
                                               {lesson.isPreview
@@ -1426,7 +1426,7 @@ export default function AdminCourses() {
                                                   onChange={(e) => {
                                                     if (e.target.value) handleMoveLesson(lesson._id, subCourse._id, e.target.value)
                                                   }}
-                                                  className="shrink-0 text-xs border border-gray-200 rounded px-1.5 py-1 text-gray-400 bg-white cursor-pointer hover:border-blue-300 focus:outline-none opacity-0 group-hover:opacity-100 transition-opacity"
+                                                  className="shrink-0 text-xs border border-border rounded px-1.5 py-1 text-muted-foreground bg-card cursor-pointer hover:border-mint/40 focus:outline-none opacity-0 group-hover:opacity-100 transition-opacity"
                                                   title="Өөр дэд хичээл рүү шилжүүлэх"
                                                 >
                                                   <option value="">Шилжүүлэх ↗</option>
@@ -1454,14 +1454,14 @@ export default function AdminCourses() {
                                                   setEditLessonContent(lesson.content || '')
                                                   setIsEditLessonDialogOpen(true)
                                                 }}
-                                                className="p-1.5 rounded hover:bg-blue-50 text-gray-400 hover:text-blue-600 transition-colors"
+                                                className="p-1.5 rounded hover:bg-mint/10 text-muted-foreground hover:text-mint transition-colors"
                                                 title="Засах"
                                               >
                                                 <Edit className="w-3.5 h-3.5" />
                                               </button>
                                               <button
                                                 onClick={() => handleDeleteLesson(lesson._id)}
-                                                className="p-2 rounded-lg bg-red-50 hover:bg-red-100 text-red-500 hover:text-red-700 transition-colors"
+                                                className="p-2 rounded-lg bg-red-500/10 hover:bg-red-500/15 text-red-400 hover:text-red-400 transition-colors"
                                                 title="Устгах"
                                               >
                                                 <Trash2 className="w-3.5 h-3.5" />
@@ -1480,7 +1480,7 @@ export default function AdminCourses() {
                                         setLessonFormData(prev => ({ ...prev, order: nextOrder }))
                                         setIsCreateLessonDialogOpen(true)
                                       }}
-                                      className="w-full flex items-center justify-center gap-2 py-2 rounded-lg border-2 border-dashed border-gray-200 text-gray-400 text-sm hover:border-blue-300 hover:text-blue-500 hover:bg-blue-50/40 transition-all mt-1"
+                                      className="w-full flex items-center justify-center gap-2 py-2 rounded-lg border-2 border-dashed border-border text-muted-foreground text-sm hover:border-mint/40 hover:text-mint hover:bg-mint/5 transition-all mt-1"
                                     >
                                       <Plus className="w-4 h-4" />
                                       Хичээл нэмэх
@@ -1640,8 +1640,8 @@ export default function AdminCourses() {
                       onClick={() => setEditCourseFormData({ ...editCourseFormData, level: lvl })}
                       className={`flex-1 py-2 rounded-lg border text-sm font-semibold transition-all ${
                         editCourseFormData.level === lvl
-                          ? "bg-blue-600 text-white border-blue-600"
-                          : "border-gray-300 text-gray-700 hover:border-blue-400"
+                          ? "bg-mint text-void border-mint"
+                          : "border-line-strong text-grey hover:border-mint/60"
                       }`}
                     >
                       {lvl === "beginner" ? "Анхан" : lvl === "intermediate" ? "Дунд" : "Ахисан"}
@@ -1664,7 +1664,7 @@ export default function AdminCourses() {
               <Label>Thumbnail зураг</Label>
               <div className="mt-1">
                 {(editCourseThumbnailPreview || editCourseFormData.thumbnailUrl) ? (
-                  <div className="relative group w-full aspect-video rounded-xl overflow-hidden border border-gray-200 bg-gray-100">
+                  <div className="relative group w-full aspect-video rounded-xl overflow-hidden border border-border bg-muted">
                     <img
                       src={editCourseThumbnailPreview || editCourseFormData.thumbnailUrl}
                       alt="thumbnail"
@@ -1694,7 +1694,7 @@ export default function AdminCourses() {
                       />
                     </label>
                     {editCourseThumbnailPreview && (
-                      <div className="absolute top-2 right-2 bg-blue-600 text-white text-[10px] font-bold px-2 py-0.5 rounded-full">
+                      <div className="absolute top-2 right-2 bg-mint text-void text-[10px] font-bold px-2 py-0.5 rounded-full">
                         Шинэ зураг
                       </div>
                     )}
@@ -1702,12 +1702,12 @@ export default function AdminCourses() {
                 ) : (
                   <label
                     htmlFor="editCourseThumbnailInput"
-                    className="flex flex-col items-center gap-2 p-6 border-2 border-dashed border-gray-200 rounded-xl cursor-pointer hover:border-blue-400 hover:bg-blue-50/40 transition-colors"
+                    className="flex flex-col items-center gap-2 p-6 border-2 border-dashed border-border rounded-xl cursor-pointer hover:border-mint/60 hover:bg-mint/5 transition-colors"
                   >
-                    <Upload className="w-7 h-7 text-gray-300" />
+                    <Upload className="w-7 h-7 text-grey" />
                     <div className="text-center">
-                      <p className="text-sm font-medium text-gray-600">Зураг сонгох</p>
-                      <p className="text-xs text-gray-400 mt-0.5">JPEG, PNG, WebP</p>
+                      <p className="text-sm font-medium text-muted-foreground">Зураг сонгох</p>
+                      <p className="text-xs text-muted-foreground mt-0.5">JPEG, PNG, WebP</p>
                     </div>
                     <input
                       id="editCourseThumbnailInput"
@@ -1732,7 +1732,7 @@ export default function AdminCourses() {
 
             <Button onClick={handleUpdateCourse} className="w-full h-11 font-semibold" disabled={editCourseUploading}>
               {editCourseUploading ? (
-                <><div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin mr-2" /> Хадгалж байна...</>
+                <><div className="w-4 h-4 border-2 border-line border-t-transparent rounded-full animate-spin mr-2" /> Хадгалж байна...</>
               ) : "Хадгалах"}
             </Button>
           </div>
@@ -1744,7 +1744,7 @@ export default function AdminCourses() {
         <DialogContent className="max-w-md">
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2">
-              <Edit className="w-4 h-4 text-blue-600" />
+              <Edit className="w-4 h-4 text-mint" />
               Хичээл засах
             </DialogTitle>
             {selectedLesson && (
@@ -1798,13 +1798,13 @@ export default function AdminCourses() {
                     {editLessonFormData.thumbnailFile ? (
                       <>
                         <p className="text-sm font-medium truncate">{editLessonFormData.thumbnailFile.name}</p>
-                        <p className="text-xs text-blue-600">Шинэ зураг сонгогдсон</p>
+                        <p className="text-xs text-mint">Шинэ зураг сонгогдсон</p>
                       </>
                     ) : (
                       <p className="text-xs text-muted-foreground">Одоогийн thumbnail</p>
                     )}
                   </div>
-                  <label htmlFor="editLessonThumbnail" className="cursor-pointer text-xs text-blue-600 hover:underline shrink-0">
+                  <label htmlFor="editLessonThumbnail" className="cursor-pointer text-xs text-mint hover:underline shrink-0">
                     Солих
                     <input
                       id="editLessonThumbnail"
@@ -1836,7 +1836,7 @@ export default function AdminCourses() {
               ) : (
                 <label
                   htmlFor="editLessonThumbnail"
-                  className="mt-1 flex items-center gap-3 p-3 border-2 border-dashed border-muted-foreground/20 rounded-lg cursor-pointer hover:border-blue-300 hover:bg-blue-50/30 transition-colors"
+                  className="mt-1 flex items-center gap-3 p-3 border-2 border-dashed border-muted-foreground/20 rounded-lg cursor-pointer hover:border-mint/40 hover:bg-mint/5 transition-colors"
                 >
                   <div className="w-8 h-8 bg-muted rounded flex items-center justify-center shrink-0">
                     <Upload className="w-4 h-4 text-muted-foreground" />
@@ -2018,7 +2018,7 @@ export default function AdminCourses() {
         <DialogContent className="max-w-lg max-h-[90vh] flex flex-col">
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2 text-lg">
-              <Video className="w-5 h-5 text-blue-600" />
+              <Video className="w-5 h-5 text-mint" />
               Шинэ хичээл нэмэх
             </DialogTitle>
             {selectedSubCourse && (
@@ -2049,31 +2049,31 @@ export default function AdminCourses() {
                   const isActive = step.key === uploadStatus
                   return (
                     <div key={step.key} className={`flex items-center gap-3 p-3 rounded-lg transition-all ${
-                      isActive ? 'bg-blue-50 border border-blue-200' :
-                      isDone  ? 'bg-green-50 border border-green-100 opacity-70' :
+                      isActive ? 'bg-mint/10 border border-mint/30' :
+                      isDone  ? 'bg-emerald-500/10 border border-green-100 opacity-70' :
                       'opacity-30'
                     }`}>
                       <div className={`w-8 h-8 rounded-full flex items-center justify-center shrink-0 ${
-                        isActive ? 'bg-blue-600' : isDone ? 'bg-green-500' : 'bg-gray-200'
+                        isActive ? 'bg-mint' : isDone ? 'bg-green-500' : 'bg-muted'
                       }`}>
                         {isDone ? (
                           <CheckCircle2 className="w-4 h-4 text-white" />
                         ) : isActive ? (
-                          <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                          <div className="w-4 h-4 border-2 border-line border-t-transparent rounded-full animate-spin" />
                         ) : (
-                          <span className="text-xs font-bold text-gray-500">{i + 1}</span>
+                          <span className="text-xs font-bold text-muted-foreground">{i + 1}</span>
                         )}
                       </div>
                       <div className="flex-1 min-w-0">
-                        <p className={`text-sm font-semibold ${isActive ? 'text-blue-800' : isDone ? 'text-green-800' : 'text-gray-400'}`}>
+                        <p className={`text-sm font-semibold ${isActive ? 'text-mint' : isDone ? 'text-emerald-300' : 'text-muted-foreground'}`}>
                           {step.label}
                         </p>
-                        <p className={`text-xs truncate ${isActive ? 'text-blue-600' : isDone ? 'text-green-600' : 'text-gray-400'}`}>
+                        <p className={`text-xs truncate ${isActive ? 'text-mint' : isDone ? 'text-emerald-400' : 'text-muted-foreground'}`}>
                           {step.desc}
                         </p>
                       </div>
                       {isActive && step.key === 'uploading' && (
-                        <span className="text-sm font-bold text-blue-700 tabular-nums">{uploadProgress}%</span>
+                        <span className="text-sm font-bold text-mint tabular-nums">{uploadProgress}%</span>
                       )}
                     </div>
                   )
@@ -2093,7 +2093,7 @@ export default function AdminCourses() {
                   </div>
                   <div className="w-full bg-muted rounded-full h-3 overflow-hidden">
                     <div
-                      className="h-3 rounded-full bg-gradient-to-r from-blue-500 to-blue-600 transition-all duration-200"
+                      className="h-3 rounded-full bg-mint transition-all duration-200"
                       style={{ width: `${uploadProgress}%` }}
                     />
                   </div>
@@ -2101,7 +2101,7 @@ export default function AdminCourses() {
               )}
 
               {uploadStatus === 'done' && (
-                <div className="flex items-center justify-center gap-2 text-green-600 font-semibold py-2">
+                <div className="flex items-center justify-center gap-2 text-emerald-400 font-semibold py-2">
                   <CheckCircle2 className="w-5 h-5" />
                   Хичээл амжилттай нэмэгдлээ!
                 </div>
@@ -2111,11 +2111,11 @@ export default function AdminCourses() {
             /* Normal form */
             <div className="space-y-4 pt-1 overflow-y-auto flex-1 pr-1">
               {uploadStatus === 'error' && (
-                <div className="flex items-start gap-2 p-3 bg-red-50 border border-red-200 rounded-lg">
-                  <AlertCircle className="w-4 h-4 text-red-500 shrink-0 mt-0.5" />
+                <div className="flex items-start gap-2 p-3 bg-red-500/10 border border-red-500/30 rounded-lg">
+                  <AlertCircle className="w-4 h-4 text-red-400 shrink-0 mt-0.5" />
                   <div>
-                    <p className="text-sm font-medium text-red-700">Байршуулалт амжилтгүй боллоо</p>
-                    <p className="text-xs text-red-600 mt-0.5">{uploadError}</p>
+                    <p className="text-sm font-medium text-red-400">Байршуулалт амжилтгүй боллоо</p>
+                    <p className="text-xs text-red-400 mt-0.5">{uploadError}</p>
                   </div>
                 </div>
               )}
@@ -2125,7 +2125,7 @@ export default function AdminCourses() {
                 <button
                   type="button"
                   onClick={() => setLessonMode("upload")}
-                  className={`flex-1 flex items-center justify-center gap-1.5 py-2 px-3 text-sm font-medium rounded-md transition-all ${lessonMode === "upload" ? "bg-white shadow-sm text-blue-600 border border-blue-100" : "text-muted-foreground hover:text-foreground"}`}
+                  className={`flex-1 flex items-center justify-center gap-1.5 py-2 px-3 text-sm font-medium rounded-md transition-all ${lessonMode === "upload" ? "bg-card shadow-sm text-mint border border-mint/20" : "text-muted-foreground hover:text-foreground"}`}
                 >
                   <Upload className="w-3.5 h-3.5" />
                   Шинэ upload
@@ -2133,7 +2133,7 @@ export default function AdminCourses() {
                 <button
                   type="button"
                   onClick={() => { setLessonMode("library"); fetchLibrary() }}
-                  className={`flex-1 flex items-center justify-center gap-1.5 py-2 px-3 text-sm font-medium rounded-md transition-all ${lessonMode === "library" ? "bg-white shadow-sm text-blue-600 border border-blue-100" : "text-muted-foreground hover:text-foreground"}`}
+                  className={`flex-1 flex items-center justify-center gap-1.5 py-2 px-3 text-sm font-medium rounded-md transition-all ${lessonMode === "library" ? "bg-card shadow-sm text-mint border border-mint/20" : "text-muted-foreground hover:text-foreground"}`}
                 >
                   <BookOpen className="w-3.5 h-3.5" />
                   Library-с сонгох
@@ -2143,10 +2143,10 @@ export default function AdminCourses() {
               {/* Library selector */}
               {lessonMode === "library" && (
                 <div className="space-y-2">
-                  <Label>Видео сонгох <span className="text-red-500">*</span></Label>
+                  <Label>Видео сонгох <span className="text-red-400">*</span></Label>
                   {libraryLoading ? (
                     <div className="flex items-center justify-center py-8 text-sm text-muted-foreground">
-                      <div className="w-4 h-4 border-2 border-blue-500 border-t-transparent rounded-full animate-spin mr-2" />
+                      <div className="w-4 h-4 border-2 border-mint border-t-transparent rounded-full animate-spin mr-2" />
                       Ачаалж байна...
                     </div>
                   ) : libraryLessons.length === 0 ? (
@@ -2162,8 +2162,8 @@ export default function AdminCourses() {
                           onClick={() => setSelectedLibraryLesson(lesson)}
                           className={`w-full flex items-center gap-3 p-2.5 rounded-lg border transition-all text-left ${
                             selectedLibraryLesson?._id === lesson._id
-                              ? "border-blue-500 bg-blue-50"
-                              : "border-gray-100 hover:border-gray-300 hover:bg-muted/40"
+                              ? "border-mint bg-mint/10"
+                              : "border-border hover:border-line-strong hover:bg-muted/40"
                           }`}
                         >
                           {lesson.thumbnailUrl ? (
@@ -2180,7 +2180,7 @@ export default function AdminCourses() {
                             </p>
                           </div>
                           {selectedLibraryLesson?._id === lesson._id && (
-                            <CheckCircle2 className="w-5 h-5 text-blue-500 shrink-0" />
+                            <CheckCircle2 className="w-5 h-5 text-mint shrink-0" />
                           )}
                         </button>
                       ))}
@@ -2190,7 +2190,7 @@ export default function AdminCourses() {
               )}
 
               <div>
-                <Label htmlFor="lessonTitle">Гарчиг <span className="text-red-500">*</span></Label>
+                <Label htmlFor="lessonTitle">Гарчиг <span className="text-red-400">*</span></Label>
                 <Input
                   id="lessonTitle"
                   value={lessonFormData.title}
@@ -2216,18 +2216,18 @@ export default function AdminCourses() {
               {lessonMode === "upload" && <div>
                 <Label>Видео файл <span className="text-muted-foreground text-xs">(заавал биш)</span></Label>
                 {lessonFormData.videoFile ? (
-                  <div className="mt-1 flex items-center gap-3 p-3 bg-blue-50 border border-blue-200 rounded-lg">
-                    <div className="w-10 h-10 bg-blue-600 rounded-lg flex items-center justify-center shrink-0">
+                  <div className="mt-1 flex items-center gap-3 p-3 bg-mint/10 border border-mint/30 rounded-lg">
+                    <div className="w-10 h-10 bg-mint rounded-lg flex items-center justify-center shrink-0">
                       <FileVideo className="w-5 h-5 text-white" />
                     </div>
                     <div className="flex-1 min-w-0">
-                      <p className="text-sm font-medium text-blue-900 truncate">{lessonFormData.videoFile.name}</p>
-                      <p className="text-xs text-blue-600">{(lessonFormData.videoFile.size / 1024 / 1024).toFixed(2)} MB · {lessonFormData.videoFile.type || 'video'}</p>
+                      <p className="text-sm font-medium text-mint truncate">{lessonFormData.videoFile.name}</p>
+                      <p className="text-xs text-mint">{(lessonFormData.videoFile.size / 1024 / 1024).toFixed(2)} MB · {lessonFormData.videoFile.type || 'video'}</p>
                     </div>
                     <button
                       type="button"
                       onClick={() => setLessonFormData({ ...lessonFormData, videoFile: null })}
-                      className="p-1 rounded-full hover:bg-blue-100 text-blue-500"
+                      className="p-1 rounded-full hover:bg-mint/15 text-mint"
                     >
                       <X className="w-4 h-4" />
                     </button>
@@ -2235,7 +2235,7 @@ export default function AdminCourses() {
                 ) : (
                   <label
                     htmlFor="lessonVideo"
-                    className="mt-1 flex flex-col items-center gap-2 p-6 border-2 border-dashed border-muted-foreground/30 rounded-lg cursor-pointer hover:border-blue-400 hover:bg-blue-50/50 transition-colors"
+                    className="mt-1 flex flex-col items-center gap-2 p-6 border-2 border-dashed border-muted-foreground/30 rounded-lg cursor-pointer hover:border-mint/60 hover:bg-mint/5 transition-colors"
                   >
                     <Upload className="w-8 h-8 text-muted-foreground" />
                     <div className="text-center">
@@ -2292,7 +2292,7 @@ export default function AdminCourses() {
                 ) : (
                   <label
                     htmlFor="lessonThumbnail"
-                    className="mt-1 flex items-center gap-3 p-3 border-2 border-dashed border-muted-foreground/20 rounded-lg cursor-pointer hover:border-blue-300 hover:bg-blue-50/30 transition-colors"
+                    className="mt-1 flex items-center gap-3 p-3 border-2 border-dashed border-muted-foreground/20 rounded-lg cursor-pointer hover:border-mint/40 hover:bg-mint/5 transition-colors"
                   >
                     <div className="w-8 h-8 bg-muted rounded flex items-center justify-center shrink-0">
                       <Upload className="w-4 h-4 text-muted-foreground" />

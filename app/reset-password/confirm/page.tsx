@@ -164,10 +164,10 @@ function ResetPasswordConfirmForm() {
               />
             </div>
             {error && (
-              <div className="text-red-600 text-sm text-center">{error}</div>
+              <div className="text-red-400 text-sm text-center">{error}</div>
             )}
             {message && (
-              <div className="text-green-600 text-sm text-center">{message}</div>
+              <div className="text-emerald-400 text-sm text-center">{message}</div>
             )}
             <Button
               type="submit"

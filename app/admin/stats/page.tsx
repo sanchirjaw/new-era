@@ -124,7 +124,7 @@ export default function AdminStats() {
   if (loading) {
     return (
       <div className="flex items-center justify-center h-64">
-        <div className="animate-spin rounded-full h-32 w-32 border-b-2 border-blue-600"></div>
+        <div className="animate-spin rounded-full h-32 w-32 border-b-2 border-mint"></div>
       </div>
     )
   }
@@ -133,8 +133,8 @@ export default function AdminStats() {
     <div className="space-y-6">
       {/* Header */}
       <div>
-        <h1 className="text-3xl font-bold text-gray-900">Статистик засвар</h1>
-        <p className="text-gray-600">Платформын статистик мэдээллийг засварлах</p>
+        <h1 className="text-3xl font-bold text-foreground">Статистик засвар</h1>
+        <p className="text-muted-foreground">Платформын статистик мэдээллийг засварлах</p>
       </div>
 
       {/* Stats Editor */}
@@ -150,7 +150,7 @@ export default function AdminStats() {
             {/* Total Students */}
             <div className="space-y-3">
               <div className="flex items-center gap-2">
-                <Users className="h-5 w-5 text-blue-600" />
+                <Users className="h-5 w-5 text-mint" />
                 <Label htmlFor="totalStudents" className="text-lg font-semibold">Нийт сурагч</Label>
               </div>
               <Input
@@ -160,7 +160,7 @@ export default function AdminStats() {
                 placeholder="100+"
                 className="text-lg"
               />
-              <p className="text-sm text-gray-500">Идэвхтэй суралцаж буй суралцагчид</p>
+              <p className="text-sm text-muted-foreground">Идэвхтэй суралцаж буй суралцагчид</p>
             </div>
 
             {/* Average Rating */}
@@ -176,13 +176,13 @@ export default function AdminStats() {
                 placeholder="4.8/5"
                 className="text-lg"
               />
-              <p className="text-sm text-gray-500">Суралцагчдын сэтгэгдэл</p>
+              <p className="text-sm text-muted-foreground">Суралцагчдын сэтгэгдэл</p>
             </div>
 
             {/* Completed Lessons */}
             <div className="space-y-3">
               <div className="flex items-center gap-2">
-                <Trophy className="h-5 w-5 text-green-600" />
+                <Trophy className="h-5 w-5 text-emerald-400" />
                 <Label htmlFor="completedLessons" className="text-lg font-semibold">Хичээл дуусгасан</Label>
               </div>
               <Input
@@ -192,13 +192,13 @@ export default function AdminStats() {
                 placeholder="15,000+"
                 className="text-lg"
               />
-              <p className="text-sm text-gray-500">Амжилттай төгссөн хичээллүүд</p>
+              <p className="text-sm text-muted-foreground">Амжилттай төгссөн хичээллүүд</p>
             </div>
           </div>
 
           {/* Save Button */}
           <div className="flex justify-end pt-4">
-            <Button onClick={handleSave} disabled={saving} className="bg-blue-600 hover:bg-blue-700">
+            <Button onClick={handleSave} disabled={saving} className="bg-mint hover:bg-mint">
               <Save className="h-4 w-4 mr-2" />
               {saving ? "Хадгалж байна..." : "Хадгалах"}
             </Button>
@@ -213,28 +213,28 @@ export default function AdminStats() {
         </CardHeader>
         <CardContent>
           <div className="grid md:grid-cols-3 gap-8 max-w-4xl mx-auto">
-            <div className="text-center p-6 border border-gray-200 rounded-lg">
-              <div className="w-16 h-16 bg-blue-100 rounded-2xl flex items-center justify-center mx-auto mb-4">
-                <Users className="w-8 h-8 text-blue-600" />
+            <div className="text-center p-6 border border-border rounded-lg">
+              <div className="w-16 h-16 bg-mint/15 rounded-2xl flex items-center justify-center mx-auto mb-4">
+                <Users className="w-8 h-8 text-mint" />
               </div>
-              <div className="text-3xl font-bold text-gray-900 mb-2">{stats.totalStudents}</div>
-              <div className="text-gray-600 font-medium">Нийт сурагч</div>
+              <div className="text-3xl font-bold text-foreground mb-2">{stats.totalStudents}</div>
+              <div className="text-muted-foreground font-medium">Нийт сурагч</div>
             </div>
 
-            <div className="text-center p-6 border border-gray-200 rounded-lg">
-              <div className="w-16 h-16 bg-yellow-100 rounded-2xl flex items-center justify-center mx-auto mb-4">
+            <div className="text-center p-6 border border-border rounded-lg">
+              <div className="w-16 h-16 bg-amber-400/15 rounded-2xl flex items-center justify-center mx-auto mb-4">
                 <Star className="w-8 h-8 text-yellow-500" />
               </div>
-              <div className="text-3xl font-bold text-gray-900 mb-2">{stats.averageRating}</div>
-              <div className="text-gray-600 font-medium">Дундаж үнэлгээ</div>
+              <div className="text-3xl font-bold text-foreground mb-2">{stats.averageRating}</div>
+              <div className="text-muted-foreground font-medium">Дундаж үнэлгээ</div>
             </div>
 
-            <div className="text-center p-6 border border-gray-200 rounded-lg">
-              <div className="w-16 h-16 bg-green-100 rounded-2xl flex items-center justify-center mx-auto mb-4">
-                <Trophy className="w-8 h-8 text-green-600" />
+            <div className="text-center p-6 border border-border rounded-lg">
+              <div className="w-16 h-16 bg-emerald-500/15 rounded-2xl flex items-center justify-center mx-auto mb-4">
+                <Trophy className="w-8 h-8 text-emerald-400" />
               </div>
-              <div className="text-3xl font-bold text-gray-900 mb-2">{stats.completedLessons}</div>
-              <div className="text-gray-600 font-medium">Хичээл дуусгасан</div>
+              <div className="text-3xl font-bold text-foreground mb-2">{stats.completedLessons}</div>
+              <div className="text-muted-foreground font-medium">Хичээл дуусгасан</div>
             </div>
           </div>
         </CardContent>

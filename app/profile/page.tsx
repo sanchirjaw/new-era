@@ -479,8 +479,7 @@ export default function ProfilePage() {
           {/* Header */}
           <div className="mb-8">
             <h1
-              className="text-3xl font-black bg-clip-text text-transparent mb-2"
-              style={{ backgroundImage: "linear-gradient(135deg, #00E5A0 0%, #7B61FF 100%)" }}
+              className="text-3xl font-display font-black tracking-[-0.03em] mb-2 text-offwhite"
             >
               Миний профайл
             </h1>

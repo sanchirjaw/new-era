@@ -18,13 +18,13 @@ interface Task {
 const PRIORITY_MAP = {
   high:   { label: "Яаралтай", bg: "bg-rose-500/10 text-rose-500" },
   normal: { label: "Дунд",     bg: "bg-amber-500/10 text-amber-500" },
-  low:    { label: "Бага",     bg: "bg-slate-200/80 text-slate-400" },
+  low:    { label: "Бага",     bg: "bg-void-3 text-muted-foreground" },
 }
 
 const COLUMNS: { key: Task["status"]; label: string; color: string; headerBg: string; dot: string }[] = [
-  { key: "todo",  label: "Хийх",       color: "text-slate-600",   headerBg: "bg-slate-100",   dot: "bg-slate-400" },
-  { key: "doing", label: "Хийж байна", color: "text-indigo-600",  headerBg: "bg-indigo-50",   dot: "bg-indigo-500" },
-  { key: "done",  label: "Дууссан",    color: "text-emerald-600", headerBg: "bg-emerald-50",  dot: "bg-emerald-500" },
+  { key: "todo",  label: "Хийх",       color: "text-muted-foreground",   headerBg: "bg-muted",   dot: "bg-slate-400" },
+  { key: "doing", label: "Хийж байна", color: "text-mint",  headerBg: "bg-mint/10",   dot: "bg-mint" },
+  { key: "done",  label: "Дууссан",    color: "text-emerald-400", headerBg: "bg-emerald-500/10",  dot: "bg-emerald-500" },
 ]
 
 const NEXT_STATUS: Record<Task["status"], Task["status"] | null> = {
@@ -92,11 +92,11 @@ export default function KanbanPage() {
   }
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen bg-muted/50">
       {/* Hero */}
-      <div className="bg-gradient-to-br from-[#1a1f36] via-[#23294a] to-[#1e2d4a] px-6 pt-10 pb-16">
+      <div className="bg-void-2 border-b border-line px-6 pt-10 pb-16">
         <div className="max-w-6xl mx-auto">
-          <Link href="/admin/personal" className="inline-flex items-center gap-1.5 text-slate-400 hover:text-white text-sm mb-6 transition-colors">
+          <Link href="/admin/personal" className="inline-flex items-center gap-1.5 text-muted-foreground hover:text-white text-sm mb-6 transition-colors">
             <ChevronLeft className="h-4 w-4" /> Хувийн орон зай
           </Link>
 
@@ -135,7 +135,7 @@ export default function KanbanPage() {
       {/* Board */}
       <div className="max-w-6xl mx-auto px-6 -mt-4 pb-12">
         {loading ? (
-          <div className="flex items-center justify-center h-48 text-gray-400 text-sm">Ачааллаж байна...</div>
+          <div className="flex items-center justify-center h-48 text-muted-foreground text-sm">Ачааллаж байна...</div>
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             {COLUMNS.map(col => {
@@ -160,7 +160,7 @@ export default function KanbanPage() {
                     const prev = PREV_STATUS[task.status]
                     const next = NEXT_STATUS[task.status]
                     return (
-                      <div key={task._id} className="group bg-white rounded-2xl p-4 shadow-sm border border-gray-100 hover:shadow-md transition-all">
+                      <div key={task._id} className="group bg-card rounded-2xl p-4 shadow-sm border border-border hover:shadow-md transition-all">
                         {/* Priority + Delete */}
                         <div className="flex items-start justify-between mb-2">
                           <span className={`text-[10px] font-semibold px-2 py-0.5 rounded-full ${pm.bg}`}>
@@ -168,20 +168,20 @@ export default function KanbanPage() {
                           </span>
                           <button
                             onClick={() => handleDelete(task._id)}
-                            className="opacity-0 group-hover:opacity-100 transition-opacity text-gray-300 hover:text-rose-400 -mt-0.5"
+                            className="opacity-0 group-hover:opacity-100 transition-opacity text-grey hover:text-rose-400 -mt-0.5"
                           >
                             <X className="h-3.5 w-3.5" />
                           </button>
                         </div>
 
-                        <p className="text-sm font-semibold text-gray-800 mb-1 leading-snug">{task.title}</p>
+                        <p className="text-sm font-semibold text-foreground mb-1 leading-snug">{task.title}</p>
                         {task.description && (
-                          <p className="text-xs text-gray-400 leading-relaxed mb-2">{task.description}</p>
+                          <p className="text-xs text-muted-foreground leading-relaxed mb-2">{task.description}</p>
                         )}
 
                         {/* Due date */}
                         {task.dueDate && (
-                          <div className={`flex items-center gap-1 text-xs mb-3 ${overdue ? "text-rose-500" : "text-gray-400"}`}>
+                          <div className={`flex items-center gap-1 text-xs mb-3 ${overdue ? "text-rose-500" : "text-muted-foreground"}`}>
                             <Clock className="h-3 w-3" />
                             <span>{new Date(task.dueDate).toLocaleDateString("mn-MN")}</span>
                             {overdue && <span className="text-rose-500 font-medium">(Хоцорсон)</span>}
@@ -193,7 +193,7 @@ export default function KanbanPage() {
                           {prev && (
                             <button
                               onClick={() => handleMove(task._id, prev)}
-                              className="flex items-center gap-1 text-[10px] text-gray-400 hover:text-gray-700 bg-gray-100 hover:bg-gray-200 px-2 py-1 rounded-lg transition-colors"
+                              className="flex items-center gap-1 text-[10px] text-muted-foreground hover:text-grey bg-muted hover:bg-muted px-2 py-1 rounded-lg transition-colors"
                             >
                               <ChevronLeft className="h-3 w-3" /> Буцаах
                             </button>
@@ -201,7 +201,7 @@ export default function KanbanPage() {
                           {next && (
                             <button
                               onClick={() => handleMove(task._id, next)}
-                              className="flex items-center gap-1 text-[10px] text-indigo-500 hover:text-indigo-700 bg-indigo-50 hover:bg-indigo-100 px-2 py-1 rounded-lg transition-colors ml-auto"
+                              className="flex items-center gap-1 text-[10px] text-mint hover:text-mint bg-mint/10 hover:bg-mint/15 px-2 py-1 rounded-lg transition-colors ml-auto"
                             >
                               Дараах <ChevronRight className="h-3 w-3" />
                             </button>
@@ -213,8 +213,8 @@ export default function KanbanPage() {
 
                   {/* Empty state */}
                   {colTasks.length === 0 && (
-                    <div className="border-2 border-dashed border-gray-200 rounded-2xl p-6 text-center">
-                      <p className="text-xs text-gray-300">Ажил байхгүй</p>
+                    <div className="border-2 border-dashed border-border rounded-2xl p-6 text-center">
+                      <p className="text-xs text-grey">Ажил байхгүй</p>
                     </div>
                   )}
                 </div>
@@ -227,33 +227,33 @@ export default function KanbanPage() {
       {/* Add Modal */}
       {showForm && (
         <div className="fixed inset-0 bg-black/40 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-          <div className="bg-white rounded-3xl shadow-2xl w-full max-w-md p-6">
+          <div className="bg-card rounded-3xl shadow-2xl w-full max-w-md p-6">
             <div className="flex items-center justify-between mb-5">
-              <h3 className="text-lg font-bold text-gray-900">Ажил нэмэх</h3>
-              <button onClick={() => setShowForm(false)} className="text-gray-400 hover:text-gray-600"><X className="h-5 w-5" /></button>
+              <h3 className="text-lg font-bold text-foreground">Ажил нэмэх</h3>
+              <button onClick={() => setShowForm(false)} className="text-muted-foreground hover:text-muted-foreground"><X className="h-5 w-5" /></button>
             </div>
 
             <div className="space-y-3">
               <div>
-                <label className="block text-xs font-medium text-gray-600 mb-1">Гарчиг *</label>
+                <label className="block text-xs font-medium text-muted-foreground mb-1">Гарчиг *</label>
                 <input
                   type="text" placeholder="Юу хийх вэ?"
                   value={form.title} onChange={e => setForm(f => ({ ...f, title: e.target.value }))}
-                  className="w-full border border-gray-200 rounded-2xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-300"
+                  className="w-full border border-border rounded-2xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-300"
                   autoFocus
                 />
               </div>
               <div>
-                <label className="block text-xs font-medium text-gray-600 mb-1">Тайлбар</label>
+                <label className="block text-xs font-medium text-muted-foreground mb-1">Тайлбар</label>
                 <textarea
                   placeholder="Дэлгэрэнгүй..."
                   value={form.description} onChange={e => setForm(f => ({ ...f, description: e.target.value }))}
-                  className="w-full border border-gray-200 rounded-2xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-300 resize-none"
+                  className="w-full border border-border rounded-2xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-300 resize-none"
                   rows={2}
                 />
               </div>
               <div>
-                <label className="block text-xs font-medium text-gray-600 mb-1">Яаралтай байдал</label>
+                <label className="block text-xs font-medium text-muted-foreground mb-1">Яаралтай байдал</label>
                 <div className="flex gap-2">
                   {(["low", "normal", "high"] as const).map(p => (
                     <button
@@ -264,7 +264,7 @@ export default function KanbanPage() {
                           ? p === "high" ? "bg-rose-500 text-white border-rose-500"
                             : p === "normal" ? "bg-amber-400 text-white border-amber-400"
                             : "bg-slate-500 text-white border-slate-500"
-                          : "border-gray-200 text-gray-500 hover:bg-gray-50"
+                          : "border-border text-muted-foreground hover:bg-muted/50"
                       }`}
                     >
                       {p === "high" ? "Яаралтай" : p === "normal" ? "Дунд" : "Бага"}
@@ -273,22 +273,22 @@ export default function KanbanPage() {
                 </div>
               </div>
               <div>
-                <label className="block text-xs font-medium text-gray-600 mb-1">Дуусах огноо</label>
+                <label className="block text-xs font-medium text-muted-foreground mb-1">Дуусах огноо</label>
                 <input
                   type="date"
                   value={form.dueDate} onChange={e => setForm(f => ({ ...f, dueDate: e.target.value }))}
-                  className="w-full border border-gray-200 rounded-2xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-300"
+                  className="w-full border border-border rounded-2xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-300"
                 />
               </div>
             </div>
 
             <div className="flex gap-3 mt-5">
-              <button onClick={() => setShowForm(false)} className="flex-1 py-2.5 border border-gray-200 rounded-2xl text-sm text-gray-600 hover:bg-gray-50">
+              <button onClick={() => setShowForm(false)} className="flex-1 py-2.5 border border-border rounded-2xl text-sm text-muted-foreground hover:bg-muted/50">
                 Болих
               </button>
               <button
                 onClick={handleSave} disabled={saving || !form.title}
-                className="flex-1 py-2.5 bg-gray-900 text-white rounded-2xl text-sm font-medium hover:bg-gray-700 disabled:opacity-50"
+                className="flex-1 py-2.5 bg-void-2 text-white rounded-2xl text-sm font-medium hover:bg-line-strong disabled:opacity-50"
               >
                 {saving ? "Хадгалж байна..." : "Нэмэх"}
               </button>

@@ -166,7 +166,7 @@ function AuthForm() {
                 <span>эсвэл</span>
                 <div className="h-px flex-1 bg-border" />
               </div>
-              {loginError && <p className="text-red-600 text-sm text-center">{loginError}</p>}
+              {loginError && <p className="text-red-400 text-sm text-center">{loginError}</p>}
               <Button type="submit" className="w-full" disabled={loginLoading}>
                 {loginLoading ? "Нэвтэрч байна..." : "Нэвтрэх"}
               </Button>
@@ -180,15 +180,15 @@ function AuthForm() {
               onSubmit={handleRegister}
             >
               <div>
-                <Label htmlFor="reg-name">Нэр <span className="text-red-500">*</span></Label>
+                <Label htmlFor="reg-name">Нэр <span className="text-red-400">*</span></Label>
                 <Input id="reg-name" type="text" value={regName} onChange={e => setRegName(e.target.value)} required className="mt-1" placeholder="Бүтэн нэрээ оруулна уу" />
               </div>
               <div>
-                <Label htmlFor="reg-contact">Имэйл эсвэл утасны дугаар <span className="text-red-500">*</span></Label>
+                <Label htmlFor="reg-contact">Имэйл эсвэл утасны дугаар <span className="text-red-400">*</span></Label>
                 <Input id="reg-contact" type="text" value={regContact} onChange={e => setRegContact(e.target.value)} required className="mt-1" placeholder="example@mail.com эсвэл 99112233" />
               </div>
               <div>
-                <Label htmlFor="reg-password">Нууц үг <span className="text-red-500">*</span></Label>
+                <Label htmlFor="reg-password">Нууц үг <span className="text-red-400">*</span></Label>
                 <PasswordInput id="reg-password" value={regPassword} onChange={e => setRegPassword(e.target.value)} required className="mt-1" autoComplete="new-password" />
               </div>
               <div className="space-y-2">
@@ -199,7 +199,7 @@ function AuthForm() {
                 <span>эсвэл</span>
                 <div className="h-px flex-1 bg-border" />
               </div>
-              {regError && <p className="text-red-600 text-sm text-center">{regError}</p>}
+              {regError && <p className="text-red-400 text-sm text-center">{regError}</p>}
               <Button type="submit" className="w-full" disabled={regLoading}>
                 {regLoading ? "Бүртгэж байна..." : "Бүртгүүлэх"}
               </Button>

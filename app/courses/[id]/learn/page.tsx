@@ -4,12 +4,13 @@ import { useEffect, useMemo, useState } from "react"
 import dynamic from "next/dynamic"
 const MarkdownPreview = dynamic(() => import("@uiw/react-markdown-preview"), { ssr: false })
 import { useParams, useRouter, useSearchParams } from "next/navigation"
-import { Button } from "@/components/ui/button"
-import { Badge } from "@/components/ui/badge"
 import {
-  Play, Clock, BookOpen, ChevronLeft, Check, Lock,
-  Video, UserPlus, ShoppingCart, ChevronDown, ChevronRight, Menu, X, Sun, Moon
+  Play, Clock, ChevronLeft, Check, Lock,
+  Video, UserPlus, ShoppingCart, ChevronDown, ChevronRight, PanelLeftClose, PanelLeftOpen, X, ListVideo,
 } from "lucide-react"
+import { Logo } from "@/components/logo"
+import { moduleDisplay, formatMnt } from "@/lib/site"
+import { cn } from "@/lib/utils"
 import { useAuth } from "@/lib/hooks/useAuth"
 import { useToast } from "@/hooks/use-toast"
 import type { Course, Lesson } from "@/lib/types"
@@ -41,21 +42,7 @@ export default function LearnPage() {
   const [expandedSections, setExpandedSections] = useState<Set<string>>(new Set())
   const [sidebarOpen, setSidebarOpen] = useState(true)
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
-  const [isDark, setIsDark] = useState(false)
   const [videoReady, setVideoReady] = useState(false)
-
-  // Sync with app theme (localStorage)
-  useEffect(() => {
-    const saved = localStorage.getItem("theme")
-    setIsDark(saved === "dark")
-  }, [])
-
-  const toggleDark = () => {
-    const next = !isDark
-    setIsDark(next)
-    localStorage.setItem("theme", next ? "dark" : "light")
-    document.documentElement.classList.toggle("dark", next)
-  }
 
   useEffect(() => {
     const fetchData = async () => {
@@ -182,10 +169,10 @@ export default function LearnPage() {
 
   if (authLoading || loading) {
     return (
-      <div className="h-screen flex items-center justify-center bg-zinc-950">
-        <div className="flex flex-col items-center gap-3 text-white">
-          <div className="w-8 h-8 border-2 border-white border-t-transparent rounded-full animate-spin" />
-          <p className="text-sm text-zinc-400">Ачааллаж байна...</p>
+      <div className="flex h-screen items-center justify-center bg-void">
+        <div className="flex flex-col items-center gap-4">
+          <Logo className="h-12 w-12 animate-pulse" />
+          <p className="text-sm text-muted-foreground">Хичээл ачааллаж байна…</p>
         </div>
       </div>
     )
@@ -193,7 +180,7 @@ export default function LearnPage() {
 
   if (!course) {
     return (
-      <div className="h-screen flex items-center justify-center bg-zinc-950 text-white">
+      <div className="flex h-screen items-center justify-center bg-void text-offwhite">
         <p>Хичээл олдсонгүй</p>
       </div>
     )
@@ -201,253 +188,271 @@ export default function LearnPage() {
 
   if (!userHasAccess && !canUseFreePreview) {
     return (
-      <div className={`min-h-screen flex items-center justify-center p-6 ${isDark ? 'bg-zinc-950' : 'bg-zinc-100'}`}>
-        <div className="text-center max-w-sm text-white">
-          <div className="text-6xl mb-6">{user ? '💳' : '🔐'}</div>
-          <h1 className="text-2xl font-bold mb-3">{user ? 'Хандах эрх байхгүй' : 'Нэвтрэх шаардлагатай'}</h1>
-          <p className="text-zinc-400 mb-6 text-sm">{user ? 'Энэ хичээлийг худалдаж авна уу' : 'Хичээлийг үзэхийн тулд нэвтэрнэ үү'}</p>
-          <div className="space-y-2">
+      <div className="flex min-h-screen items-center justify-center bg-void p-6">
+        <div className="w-full max-w-sm rounded-[24px] border border-line bg-void-2 p-8 text-center">
+          <span className="mx-auto mb-5 flex h-14 w-14 items-center justify-center rounded-2xl bg-void-3 text-mint">
+            {user ? <Lock className="h-6 w-6" /> : <UserPlus className="h-6 w-6" />}
+          </span>
+          <h1 className="font-display text-2xl font-bold text-offwhite">
+            {user ? "Хандах эрх байхгүй" : "Нэвтрэх шаардлагатай"}
+          </h1>
+          <p className="mb-7 mt-2 text-sm text-grey">
+            {user ? "Энэ хичээлийг үзэхийн тулд сургалтад элсэнэ үү." : "Хичээлийг үзэхийн тулд нэвтэрнэ үү."}
+          </p>
+          <div className="space-y-3">
             {!user ? (
               <>
-                <Button asChild className="w-full"><Link href="/register"><UserPlus className="w-4 h-4 mr-2" />Бүртгүүлэх</Link></Button>
-                <Button asChild variant="outline" className="w-full border-zinc-700 text-white hover:bg-zinc-800"><Link href="/login">Нэвтрэх</Link></Button>
+                <Link href="/register" className="ne-btn-primary w-full">
+                  <UserPlus className="h-4 w-4" />
+                  Бүртгүүлэх
+                </Link>
+                <Link href="/login" className="ne-btn-ghost w-full">
+                  Нэвтрэх
+                </Link>
               </>
             ) : (
-              <Button asChild className="w-full bg-orange-600 hover:bg-orange-700">
-                <Link href={`/courses/${course._id}`}>
-                  <ShoppingCart className="w-4 h-4 mr-2" />
-                  {course.price ? `Сургалтад элсэх — ₮${course.price.toLocaleString()}` : 'Сургалтад элсэх'}
-                </Link>
-              </Button>
+              <Link href={`/courses/${course._id}`} className="ne-btn-primary w-full">
+                <ShoppingCart className="h-4 w-4" />
+                {course.price ? `Сургалтад элсэх — ${formatMnt(course.price)}` : "Сургалтад элсэх"}
+              </Link>
             )}
-            <Button asChild variant="ghost" className="w-full text-zinc-400 hover:text-white">
-              <Link href={`/courses/${course._id}`}><ChevronLeft className="w-4 h-4 mr-1" />Буцах</Link>
-            </Button>
+            <Link
+              href={`/courses/${course._id}`}
+              className="flex items-center justify-center gap-1 py-2 text-sm text-muted-foreground hover:text-offwhite"
+            >
+              <ChevronLeft className="h-4 w-4" />
+              Буцах
+            </Link>
           </div>
         </div>
       </div>
     )
   }
 
-  // Lesson list JSX — shared between desktop sidebar and mobile overlay
+  const ordered = [...(course.lessons || [])].sort((a, b) => a.order - b.order)
+  const currentIdx = ordered.findIndex((l) => l._id === selectedLesson?._id)
+  const prevLesson = currentIdx > 0 ? ordered[currentIdx - 1] : null
+  const nextLesson = currentIdx >= 0 && currentIdx < ordered.length - 1 ? ordered[currentIdx + 1] : null
+  const selectedDone = !!selectedLesson?._id && completedLessons.has(selectedLesson._id)
+
+  const pick = (l: Lesson | null) => {
+    if (!l) return
+    setSelectedLesson(l)
+    setMobileMenuOpen(false)
+  }
+
+  const LessonButton = ({ lesson }: { lesson: Lesson }) => {
+    const isActive = selectedLesson?._id === lesson._id
+    const isDone = lesson._id ? completedLessons.has(lesson._id) : false
+    return (
+      <button
+        onClick={() => pick(lesson)}
+        aria-current={isActive ? "true" : undefined}
+        className={cn(
+          "flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left transition-colors",
+          isActive ? "bg-void-3" : "hover:bg-void-3/60",
+        )}
+      >
+        <span
+          className={cn(
+            "flex h-6 w-6 shrink-0 items-center justify-center rounded-full border",
+            isDone ? "border-mint bg-mint text-void" : isActive ? "border-mint text-mint" : "border-line-strong text-muted-foreground",
+          )}
+        >
+          {isDone ? <Check className="h-3.5 w-3.5" strokeWidth={3} /> : <Play className="ml-0.5 h-2.5 w-2.5" fill="currentColor" />}
+        </span>
+        <span className="min-w-0 flex-1">
+          <span className={cn("block truncate text-[14px] leading-snug", isActive ? "font-semibold text-offwhite" : "text-grey")}>
+            {lesson.title}
+          </span>
+          <span className="mt-0.5 flex items-center gap-2 text-xs text-muted-foreground tabular">
+            {!!lesson.duration && `${lesson.duration} мин`}
+            {lesson.isPreview && <span className="font-semibold text-mint">Үнэгүй</span>}
+          </span>
+        </span>
+      </button>
+    )
+  }
+
+  const loose = ordered.filter((l) => !l.subCourseId || !subCourses.find((sc) => sc._id === l.subCourseId))
+
   const lessonListContent = (
-    <div className="flex flex-col h-full">
-      <div className={`p-4 border-b ${isDark ? 'border-zinc-800' : 'border-zinc-200'}`}>
-        <Link href={`/courses/${course._id}`} className={`flex items-center gap-1.5 text-xs mb-3 transition-colors ${isDark ? 'text-zinc-400 hover:text-white' : 'text-zinc-500 hover:text-zinc-900'}`}>
-          <ChevronLeft className="w-3.5 h-3.5" />Хичээл рүү буцах
+    <div className="flex h-full flex-col">
+      <div className="border-b border-line p-5">
+        <Link
+          href={`/courses/${course._id}`}
+          className="mb-4 inline-flex items-center gap-1.5 text-xs font-medium text-muted-foreground transition-colors hover:text-offwhite"
+        >
+          <ChevronLeft className="h-3.5 w-3.5" />
+          Сургалтын хуудас
         </Link>
-        <h2 className={`text-sm font-semibold leading-snug line-clamp-2 ${isDark ? 'text-white' : 'text-zinc-900'}`}>{course.title}</h2>
-        <div className="mt-3">
-          <div className={`flex justify-between text-xs mb-1.5 ${isDark ? 'text-zinc-400' : 'text-zinc-500'}`}>
-            <span>Явц</span>
-            <span className={`font-medium ${isDark ? 'text-white' : 'text-zinc-900'}`}>{progressPct}%</span>
+        <h2 className="line-clamp-2 font-display text-lg font-bold leading-snug text-offwhite">
+          {course._id === "68b5a1553e2a11728224de34" ? "AI сургалт" : course.title}
+        </h2>
+        <div className="mt-4">
+          <div className="mb-2 flex justify-between text-xs text-muted-foreground tabular">
+            <span>
+              {completedCount}/{totalLessons} хичээл дууссан
+            </span>
+            <span className="font-semibold text-offwhite">{progressPct}%</span>
           </div>
-          <div className={`w-full rounded-full h-1.5 ${isDark ? 'bg-zinc-700' : 'bg-zinc-200'}`}>
-            <div className="bg-emerald-500 h-1.5 rounded-full transition-all duration-500" style={{ width: `${progressPct}%` }} />
+          <div className="h-1.5 w-full overflow-hidden rounded-full bg-void-3">
+            <div
+              className="h-full rounded-full bg-mint transition-[width] duration-700 ease-[var(--ease-out-expo)]"
+              style={{ width: `${progressPct}%` }}
+            />
           </div>
-          <p className={`text-xs mt-1 ${isDark ? 'text-zinc-500' : 'text-zinc-400'}`}>{completedCount}/{totalLessons} хичээл</p>
         </div>
       </div>
-      <div className="flex-1 overflow-y-auto py-2">
+      <nav className="flex-1 space-y-1 overflow-y-auto p-3" aria-label="Хичээлийн жагсаалт">
         {subCourses.map((subCourse) => {
-          const sectionLessons = (course.lessons || []).filter(l => l.subCourseId === subCourse._id).sort((a, b) => a.order - b.order)
+          const d = moduleDisplay(subCourse.title || "")
+          const sectionLessons = ordered.filter((l) => l.subCourseId === subCourse._id)
+          if (d.hide || sectionLessons.length === 0) return null
           const isExpanded = expandedSections.has(subCourse._id)
+          const doneInSection = sectionLessons.filter((l) => l._id && completedLessons.has(l._id)).length
           return (
-            <div key={subCourse._id} className="mb-1">
-              <button onClick={() => toggleSection(subCourse._id)} className={`w-full flex items-center justify-between px-4 py-2.5 text-left transition-colors ${isDark ? 'hover:bg-zinc-800' : 'hover:bg-zinc-100'}`}>
-                <span className={`text-xs font-semibold uppercase tracking-wide truncate pr-2 ${isDark ? 'text-zinc-300' : 'text-zinc-600'}`}>{subCourse.title}</span>
-                <div className="flex items-center gap-2 shrink-0">
-                  <span className={`text-xs ${isDark ? 'text-zinc-500' : 'text-zinc-400'}`}>{sectionLessons.length}</span>
-                  {isExpanded ? <ChevronDown className={`w-3.5 h-3.5 ${isDark ? 'text-zinc-500' : 'text-zinc-400'}`} /> : <ChevronRight className={`w-3.5 h-3.5 ${isDark ? 'text-zinc-500' : 'text-zinc-400'}`} />}
-                </div>
+            <div key={subCourse._id}>
+              <button
+                onClick={() => toggleSection(subCourse._id)}
+                aria-expanded={isExpanded}
+                className="flex w-full items-center justify-between rounded-xl px-3 py-2.5 text-left transition-colors hover:bg-void-3/60"
+              >
+                <span className="truncate pr-2 font-display text-[15px] font-bold text-offwhite">{d.title}</span>
+                <span className="flex shrink-0 items-center gap-2 text-xs text-muted-foreground tabular">
+                  {doneInSection}/{sectionLessons.length}
+                  {isExpanded ? <ChevronDown className="h-3.5 w-3.5" /> : <ChevronRight className="h-3.5 w-3.5" />}
+                </span>
               </button>
               {isExpanded && (
-                <div>
-                  {sectionLessons.map((lesson) => {
-                    const isActive = selectedLesson?._id === lesson._id
-                    const isDone = lesson._id ? completedLessons.has(lesson._id) : false
-                    return (
-                      <button key={lesson._id} onClick={() => { setSelectedLesson(lesson); setMobileMenuOpen(false) }}
-                        className={`w-full flex items-center gap-3 px-4 py-3 text-left transition-colors border-l-2 ${isActive ? isDark ? 'bg-zinc-700 border-emerald-500' : 'bg-emerald-50 border-emerald-500' : isDark ? 'hover:bg-zinc-800 border-transparent' : 'hover:bg-zinc-100 border-transparent'}`}>
-                        <div className={`w-5 h-5 rounded-full border flex items-center justify-center shrink-0 ${isDone ? 'bg-emerald-500 border-emerald-500' : isActive ? isDark ? 'border-zinc-400' : 'border-zinc-500' : isDark ? 'border-zinc-600' : 'border-zinc-300'}`}>
-                          {isDone ? <Check className="w-3 h-3 text-white" /> : <Play className="w-2.5 h-2.5 ml-0.5 text-zinc-400" />}
-                        </div>
-                        <div className="flex-1 min-w-0">
-                          <p className={`text-sm leading-snug truncate ${isActive ? isDark ? 'text-white font-medium' : 'text-emerald-800 font-medium' : isDark ? 'text-zinc-300' : 'text-zinc-700'}`}>{lesson.order}. {lesson.title}</p>
-                          <div className="flex items-center gap-2 mt-0.5">
-                            <span className={`text-xs ${isDark ? 'text-zinc-500' : 'text-zinc-400'}`}>{lesson.duration} мин</span>
-                            {lesson.isPreview && <span className="text-xs text-emerald-500">үнэгүй</span>}
-                          </div>
-                        </div>
-                      </button>
-                    )
-                  })}
+                <div className="mb-2 space-y-0.5">
+                  {sectionLessons.map((lesson) => (
+                    <LessonButton key={lesson._id} lesson={lesson} />
+                  ))}
                 </div>
               )}
             </div>
           )
         })}
-        {(course.lessons || []).filter(l => !l.subCourseId || !subCourses.find(sc => sc._id === l.subCourseId)).sort((a, b) => a.order - b.order).map(lesson => {
-          const isActive = selectedLesson?._id === lesson._id
-          const isDone = lesson._id ? completedLessons.has(lesson._id) : false
-          return (
-            <button key={lesson._id} onClick={() => { setSelectedLesson(lesson); setMobileMenuOpen(false) }}
-              className={`w-full flex items-center gap-3 px-4 py-3 text-left transition-colors border-l-2 ${isActive ? isDark ? 'bg-zinc-700 border-emerald-500' : 'bg-emerald-50 border-emerald-500' : isDark ? 'hover:bg-zinc-800 border-transparent' : 'hover:bg-zinc-100 border-transparent'}`}>
-              <div className={`w-5 h-5 rounded-full border flex items-center justify-center shrink-0 ${isDone ? 'bg-emerald-500 border-emerald-500' : isActive ? isDark ? 'border-zinc-400' : 'border-zinc-500' : isDark ? 'border-zinc-600' : 'border-zinc-300'}`}>
-                {isDone ? <Check className="w-3 h-3 text-white" /> : <Play className="w-2.5 h-2.5 ml-0.5 text-zinc-400" />}
-              </div>
-              <div className="flex-1 min-w-0">
-                <p className={`text-sm leading-snug truncate ${isActive ? isDark ? 'text-white font-medium' : 'text-emerald-800 font-medium' : isDark ? 'text-zinc-300' : 'text-zinc-700'}`}>{lesson.order}. {lesson.title}</p>
-                <span className={`text-xs ${isDark ? 'text-zinc-500' : 'text-zinc-400'}`}>{lesson.duration} мин</span>
-              </div>
-            </button>
-          )
-        })}
-      </div>
+        {loose.map((lesson) => (
+          <LessonButton key={lesson._id} lesson={lesson} />
+        ))}
+      </nav>
     </div>
   )
 
   return (
-    <div className={`h-screen flex overflow-hidden ${isDark ? 'dark' : ''}`}>
-    <div className="h-screen flex overflow-hidden w-full bg-white dark:bg-zinc-950">
-
-      {/* ── LEFT SIDEBAR — desktop only ── */}
-      <aside className={`hidden md:flex ${sidebarOpen ? 'md:w-72' : 'md:w-0'} shrink-0 flex-col h-screen transition-all duration-300 overflow-hidden ${isDark ? 'bg-zinc-900 text-white' : 'bg-zinc-50 text-zinc-900 border-r border-zinc-200'}`}>
-        {lessonListContent}
+    <div className="flex h-screen w-full overflow-hidden bg-void text-offwhite">
+      {/* ── Sidebar (desktop) ── */}
+      <aside
+        className={cn(
+          "hidden shrink-0 flex-col overflow-hidden border-r border-line bg-void-2 transition-[width] duration-300 md:flex",
+          sidebarOpen ? "md:w-[320px]" : "md:w-0 border-r-0",
+        )}
+      >
+        <div className="w-[320px] flex-1 overflow-hidden">{lessonListContent}</div>
       </aside>
 
-      {/* ── MOBILE LESSON LIST OVERLAY — slides from left ── */}
-      <div className={`md:hidden fixed inset-0 z-50 flex transition-all duration-300 ${mobileMenuOpen ? 'visible' : 'invisible'}`}>
-        {/* Backdrop */}
+      {/* ── Lesson list drawer (mobile) ── */}
+      <div className={cn("fixed inset-0 z-50 flex md:hidden", mobileMenuOpen ? "visible" : "invisible")}>
         <div
-          className={`absolute inset-0 bg-black/60 transition-opacity duration-300 ${mobileMenuOpen ? 'opacity-100' : 'opacity-0'}`}
+          className={cn("absolute inset-0 bg-void/80 backdrop-blur-sm transition-opacity duration-300", mobileMenuOpen ? "opacity-100" : "opacity-0")}
           onClick={() => setMobileMenuOpen(false)}
         />
-        {/* Drawer */}
         <div
-          className={`relative w-[80vw] max-w-xs h-full flex flex-col overflow-hidden transition-transform duration-300 ${mobileMenuOpen ? 'translate-x-0' : '-translate-x-full'} ${isDark ? 'bg-zinc-900' : 'bg-white'}`}
+          className={cn(
+            "relative flex h-full w-[86vw] max-w-sm flex-col overflow-hidden border-r border-line bg-void-2 transition-transform duration-300 ease-[var(--ease-out-expo)]",
+            mobileMenuOpen ? "translate-x-0" : "-translate-x-full",
+          )}
         >
-          {/* Header */}
-          <div className={`flex items-center justify-between px-4 py-3 border-b shrink-0 ${isDark ? 'border-zinc-800' : 'border-zinc-200'}`}>
-            <span className={`text-sm font-semibold ${isDark ? 'text-white' : 'text-zinc-900'}`}>Хичээлүүд</span>
-            <button onClick={() => setMobileMenuOpen(false)} className={`p-1.5 rounded-full ${isDark ? 'hover:bg-zinc-800 text-zinc-400' : 'hover:bg-zinc-100 text-zinc-500'}`}>
-              <X className="w-4 h-4" />
-            </button>
-          </div>
-          <div className="flex-1 overflow-y-auto">
-            {lessonListContent}
-          </div>
+          <button
+            onClick={() => setMobileMenuOpen(false)}
+            aria-label="Хаах"
+            className="absolute right-3 top-3 z-10 rounded-full p-2 text-muted-foreground hover:bg-void-3 hover:text-offwhite"
+          >
+            <X className="h-4 w-4" />
+          </button>
+          <div className="flex-1 overflow-hidden">{lessonListContent}</div>
         </div>
       </div>
 
-      {/* ── MAIN CONTENT ── */}
-      <main className={`flex-1 overflow-y-auto flex flex-col ${isDark ? 'bg-zinc-950' : 'bg-white'}`}>
-
-        {/* ── Top bar ── */}
-        <div className={`sticky top-0 z-10 flex items-center gap-2 px-4 py-2.5 border-b shrink-0 ${isDark ? 'border-zinc-800 bg-zinc-950' : 'border-zinc-200 bg-white'}`}>
-          {/* Desktop: toggle sidebar */}
-          <button onClick={() => setSidebarOpen(o => !o)} className={`hidden md:flex p-1.5 rounded transition-colors ${isDark ? 'hover:bg-zinc-800' : 'hover:bg-zinc-100'}`}>
-            <Menu className={`w-4 h-4 ${isDark ? 'text-zinc-400' : 'text-zinc-500'}`} />
+      {/* ── Main ── */}
+      <main className="flex min-w-0 flex-1 flex-col overflow-hidden">
+        <div className="flex shrink-0 items-center gap-3 border-b border-line bg-void/90 px-4 py-3 backdrop-blur md:px-6">
+          <button
+            onClick={() => setSidebarOpen((o) => !o)}
+            aria-label={sidebarOpen ? "Жагсаалт хураах" : "Жагсаалт нээх"}
+            className="hidden rounded-lg p-2 text-muted-foreground transition-colors hover:bg-void-3 hover:text-offwhite md:flex"
+          >
+            {sidebarOpen ? <PanelLeftClose className="h-4 w-4" /> : <PanelLeftOpen className="h-4 w-4" />}
           </button>
-          {/* Mobile: hamburger → opens lesson list */}
-          <button onClick={() => setMobileMenuOpen(true)} className={`md:hidden p-1.5 rounded transition-colors ${isDark ? 'hover:bg-zinc-800' : 'hover:bg-zinc-100'}`}>
-            <Menu className={`w-5 h-5 ${isDark ? 'text-zinc-300' : 'text-zinc-600'}`} />
-          </button>
-          {/* Mobile: lesson title */}
-          <p className={`md:hidden flex-1 text-sm font-medium truncate mx-1 ${isDark ? 'text-zinc-200' : 'text-zinc-800'}`}>{selectedLesson?.title || course.title}</p>
-          <div className="hidden md:flex flex-1" />
+          <Link href="/" aria-label="Нүүр" className="md:hidden">
+            <Logo className="h-8 w-8" />
+          </Link>
+          <p className="min-w-0 flex-1 truncate text-sm font-medium text-grey">
+            <span className="hidden text-muted-foreground md:inline">
+              {currentIdx >= 0 ? `${currentIdx + 1}/${ordered.length} · ` : ""}
+            </span>
+            {selectedLesson?.title || course.title}
+          </p>
           {canUseFreePreview && (
-            <div className={`flex items-center gap-1.5 text-xs font-medium text-orange-600 px-2.5 py-1 rounded-full border ${isDark ? 'bg-orange-950/30 border-orange-800' : 'bg-orange-50 border-orange-200'}`}>
-              <Clock className="w-3 h-3" />{Math.floor(remainingPreviewSeconds / 60)}:{String(remainingPreviewSeconds % 60).padStart(2, "0")}
+            <div className="flex items-center gap-1.5 rounded-full border border-amber-400/30 bg-amber-400/10 px-3 py-1 text-xs font-semibold text-amber-300 tabular">
+              <Clock className="h-3 w-3" />
+              Үнэгүй: {Math.floor(remainingPreviewSeconds / 60)}:{String(remainingPreviewSeconds % 60).padStart(2, "0")}
             </div>
           )}
-          <button onClick={toggleDark} className={`p-1.5 rounded-full transition-colors ${isDark ? 'hover:bg-zinc-800 text-zinc-400 hover:text-yellow-400' : 'hover:bg-zinc-100 text-zinc-500 hover:text-zinc-800'}`}>
-            {isDark ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
-          </button>
         </div>
 
-        {/* ── Scrollable content ── */}
-        <div className="flex-1 overflow-y-auto pb-20 md:pb-0">
-          <div className="max-w-4xl mx-auto px-4 md:px-6 py-4 md:py-5">
-
-            {/* Lesson title row */}
-            {selectedLesson && (
-              <div className="flex items-start justify-between gap-4 mb-3">
-                <div className="flex items-start gap-2.5 flex-1 min-w-0">
-                  <span className="text-orange-400 text-lg leading-none mt-0.5">⚡</span>
-                  <h2 className={`text-lg font-bold leading-snug ${isDark ? 'text-white' : 'text-zinc-900'}`}>
-                    {selectedLesson.title}
-                  </h2>
-                </div>
-                {/* Done indicator — large green circle like Skool */}
-                {userHasAccess && selectedLesson._id && (
-                  completedLessons.has(selectedLesson._id) ? (
-                    <div className="w-8 h-8 rounded-full bg-emerald-500 flex items-center justify-center shrink-0 shadow-sm">
-                      <Check className="w-4 h-4 text-white" strokeWidth={3} />
-                    </div>
-                  ) : (
-                    <button
-                      onClick={() => selectedLesson._id && handleMarkAsDone(selectedLesson._id)}
-                      title="Дуусгасан гэж тэмдэглэх"
-                      className={`w-8 h-8 rounded-full border-2 flex items-center justify-center shrink-0 transition-all hover:scale-110 ${isDark ? 'border-zinc-600 hover:border-emerald-500' : 'border-zinc-300 hover:border-emerald-500'}`}
-                    >
-                      <Check className={`w-4 h-4 ${isDark ? 'text-zinc-600' : 'text-zinc-300'}`} strokeWidth={3} />
-                    </button>
-                  )
-                )}
-              </div>
-            )}
-
-            {/* Video player */}
-            <div className={`w-full rounded-xl overflow-hidden bg-black shrink-0 shadow-lg ${isDark ? '' : 'ring-1 ring-zinc-200'}`}>
-              <div className="relative" style={{ paddingBottom: '56.25%' }}>
+        <div className="flex-1 overflow-y-auto pb-24 md:pb-10">
+          <div className="mx-auto max-w-[1040px] px-4 py-5 md:px-8 md:py-8">
+            {/* Video */}
+            <div className="overflow-hidden rounded-2xl border border-line bg-black">
+              <div className="relative" style={{ paddingBottom: "56.25%" }}>
                 {shouldShowVideo ? (
                   videoReady ? (
                     <iframe
                       key={selectedLesson?._id}
-                      src={`${selectedLesson?.videoUrl}${selectedLesson?.videoUrl?.includes('?') ? '&' : '?'}autoplay=1`}
-                      className="absolute inset-0 w-full h-full"
+                      src={`${selectedLesson?.videoUrl}${selectedLesson?.videoUrl?.includes("?") ? "&" : "?"}autoplay=1`}
+                      className="absolute inset-0 h-full w-full"
                       allowFullScreen
                       allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                      title={selectedLesson?.title}
                     />
                   ) : (
-                    <div
-                      className="absolute inset-0 flex items-center justify-center bg-zinc-950 cursor-pointer group"
+                    <button
+                      className="group absolute inset-0 flex items-center justify-center bg-void"
                       onClick={() => setVideoReady(true)}
+                      aria-label="Хичээл тоглуулах"
                     >
                       {selectedLesson?.thumbnailUrl && (
-                        <img
-                          src={selectedLesson.thumbnailUrl}
-                          alt={selectedLesson?.title}
-                          className="absolute inset-0 w-full h-full object-cover opacity-40"
-                        />
+                        <img src={selectedLesson.thumbnailUrl} alt="" className="absolute inset-0 h-full w-full object-cover opacity-50" />
                       )}
-                      <div className="relative z-10 flex flex-col items-center gap-3">
-                        <div className="w-16 h-16 rounded-full bg-white/15 backdrop-blur-sm border border-white/25 flex items-center justify-center group-hover:bg-white/25 group-hover:scale-110 transition-all duration-200 shadow-2xl">
-                          <Play className="w-7 h-7 text-white ml-1" fill="white" />
-                        </div>
-                        <span className="text-white/80 text-sm font-medium tracking-wide">Тоглуулах</span>
-                      </div>
-                    </div>
+                      <span className="relative z-10 flex flex-col items-center gap-3">
+                        <span className="flex h-[72px] w-[72px] items-center justify-center rounded-full bg-mint text-void shadow-[0_12px_40px_-8px_rgba(0,229,160,0.6)] transition-transform duration-300 group-hover:scale-110">
+                          <Play className="ml-1 h-8 w-8" fill="currentColor" />
+                        </span>
+                        <span className="text-sm font-semibold text-offwhite/90">Тоглуулах</span>
+                      </span>
+                    </button>
                   )
                 ) : previewExpired ? (
-                  <div className="absolute inset-0 flex items-center justify-center bg-zinc-950 text-white">
-                    <div className="text-center max-w-sm space-y-4 p-6">
-                      <Lock className="w-12 h-12 mx-auto text-zinc-500" />
+                  <div className="absolute inset-0 flex items-center justify-center bg-void p-6">
+                    <div className="max-w-sm space-y-4 text-center">
+                      <Lock className="mx-auto h-10 w-10 text-muted-foreground" />
                       <div>
-                        <h3 className="text-lg font-semibold">Үнэгүй хугацаа дууслаа</h3>
-                        <p className="text-sm text-zinc-400 mt-1">Үргэлжлүүлэн үзэхийн тулд худалдаж авна уу</p>
+                        <h3 className="font-display text-xl font-bold">Үнэгүй хугацаа дууслаа</h3>
+                        <p className="mt-1 text-sm text-grey">Үргэлжлүүлэн үзэхийн тулд сургалтад элсэнэ үү.</p>
                       </div>
-                      <Button className="bg-orange-600 hover:bg-orange-700" onClick={() => setShowPaymentModal(true)}>
-                        <ShoppingCart className="w-4 h-4 mr-2" />
-                        {course.price ? `Сургалтад элсэх — ₮${course.price.toLocaleString()}` : 'Сургалтад элсэх'}
-                      </Button>
+                      <button className="ne-btn-primary" onClick={() => setShowPaymentModal(true)}>
+                        <ShoppingCart className="h-4 w-4" />
+                        {course.price ? `Сургалтад элсэх — ${formatMnt(course.price)}` : "Сургалтад элсэх"}
+                      </button>
                     </div>
                   </div>
                 ) : (
-                  <div className="absolute inset-0 flex items-center justify-center bg-zinc-900 text-white">
-                    <div className="text-center opacity-40">
-                      <Video className="w-12 h-12 mx-auto mb-2" />
+                  <div className="absolute inset-0 flex items-center justify-center bg-void-2 text-muted-foreground">
+                    <div className="text-center">
+                      <Video className="mx-auto mb-2 h-10 w-10" />
                       <p className="text-sm">Хичээл сонгоно уу</p>
                     </div>
                   </div>
@@ -455,92 +460,126 @@ export default function LearnPage() {
               </div>
             </div>
 
-            {/* Below video: description + nav */}
             {selectedLesson && (
-              <div className="mt-6">
-                {/* Duration + preview badge */}
-                <div className={`flex items-center gap-3 text-sm mb-4 ${isDark ? 'text-zinc-400' : 'text-zinc-500'}`}>
-                  <span className="flex items-center gap-1.5"><Clock className="w-3.5 h-3.5" />{selectedLesson.duration} мин</span>
-                  {selectedLesson.isPreview && <Badge variant="secondary" className="text-xs">Үнэгүй</Badge>}
+              <>
+                <div className="mt-6 flex flex-col gap-4 md:mt-8 md:flex-row md:items-start md:justify-between">
+                  <div className="min-w-0">
+                    <h1 className="font-display text-2xl font-black leading-tight tracking-[-0.02em] md:text-[32px]">
+                      {selectedLesson.title}
+                    </h1>
+                    <div className="mt-2 flex flex-wrap items-center gap-3 text-sm text-muted-foreground tabular">
+                      {!!selectedLesson.duration && (
+                        <span className="flex items-center gap-1.5">
+                          <Clock className="h-3.5 w-3.5" />
+                          {selectedLesson.duration} мин
+                        </span>
+                      )}
+                      {selectedLesson.isPreview && (
+                        <span className="rounded-full bg-mint/12 px-2 py-0.5 text-xs font-semibold text-mint">Үнэгүй</span>
+                      )}
+                    </div>
+                  </div>
+                  {userHasAccess && selectedLesson._id && (
+                    selectedDone ? (
+                      <span className="inline-flex shrink-0 items-center gap-2 self-start rounded-full bg-mint/12 px-4 py-2.5 text-sm font-semibold text-mint">
+                        <Check className="h-4 w-4" strokeWidth={3} />
+                        Дууссан
+                      </span>
+                    ) : (
+                      <button
+                        onClick={() => selectedLesson._id && handleMarkAsDone(selectedLesson._id)}
+                        className="ne-btn-ghost shrink-0 self-start text-sm"
+                      >
+                        <Check className="h-4 w-4" strokeWidth={3} />
+                        Дуусгасан гэж тэмдэглэх
+                      </button>
+                    )
+                  )}
                 </div>
 
                 {selectedLesson.description && (
-                  <p className={`leading-relaxed text-sm mb-4 ${isDark ? 'text-zinc-300' : 'text-zinc-700'}`}>{selectedLesson.description}</p>
+                  <p className="mt-6 max-w-[68ch] text-[16px] leading-relaxed text-grey">{selectedLesson.description}</p>
                 )}
                 {selectedLesson.content && (
-                  <div data-color-mode={isDark ? 'dark' : 'light'} className={`text-sm rounded-lg p-4 ${isDark ? 'bg-zinc-900' : 'bg-zinc-50'}`}>
-                    <MarkdownPreview source={selectedLesson.content} />
+                  <div
+                    data-color-mode="dark"
+                    className="nera-md mt-6 rounded-2xl border border-line bg-void-2 p-5 text-[15px] md:p-6"
+                  >
+                    <MarkdownPreview source={selectedLesson.content} style={{ background: "transparent", color: "var(--grey)" }} />
                   </div>
                 )}
 
-                {/* Prev / Next */}
-                <div className={`flex items-center gap-3 mt-8 pt-5 border-t ${isDark ? 'border-zinc-800' : 'border-zinc-100'}`}>
-                  {(() => {
-                    const allLessons = (course.lessons || []).sort((a, b) => a.order - b.order)
-                    const currentIdx = allLessons.findIndex(l => l._id === selectedLesson._id)
-                    const prev = currentIdx > 0 ? allLessons[currentIdx - 1] : null
-                    const next = currentIdx < allLessons.length - 1 ? allLessons[currentIdx + 1] : null
-                    return (
-                      <>
-                        {prev && (
-                          <button
-                            onClick={() => setSelectedLesson(prev)}
-                            className={`flex items-center gap-1.5 text-sm transition-colors ${isDark ? 'text-zinc-500 hover:text-white' : 'text-zinc-400 hover:text-zinc-900'}`}
-                          >
-                            <ChevronLeft className="w-4 h-4" />
-                            <span className="truncate max-w-[180px]">{prev.title}</span>
-                          </button>
-                        )}
-                        {next && (
-                          <button
-                            onClick={() => setSelectedLesson(next)}
-                            className={`flex items-center gap-1.5 text-sm transition-colors ml-auto ${isDark ? 'text-zinc-500 hover:text-white' : 'text-zinc-400 hover:text-zinc-900'}`}
-                          >
-                            <span className="truncate max-w-[180px]">{next.title}</span>
-                            <ChevronRight className="w-4 h-4" />
-                          </button>
-                        )}
-                      </>
-                    )
-                  })()}
+                {/* Prev / next */}
+                <div className="mt-10 hidden gap-3 border-t border-line pt-6 md:grid md:grid-cols-2">
+                  {prevLesson ? (
+                    <button
+                      onClick={() => pick(prevLesson)}
+                      className="group rounded-2xl border border-line p-4 text-left transition-colors hover:border-line-strong hover:bg-void-2"
+                    >
+                      <span className="flex items-center gap-1 text-xs font-medium text-muted-foreground">
+                        <ChevronLeft className="h-3.5 w-3.5" />
+                        Өмнөх хичээл
+                      </span>
+                      <span className="mt-1 block truncate font-semibold text-grey group-hover:text-offwhite">{prevLesson.title}</span>
+                    </button>
+                  ) : (
+                    <span />
+                  )}
+                  {nextLesson && (
+                    <button
+                      onClick={() => pick(nextLesson)}
+                      className="group rounded-2xl border border-mint/40 bg-mint/[0.06] p-4 text-right transition-colors hover:bg-mint/10"
+                    >
+                      <span className="flex items-center justify-end gap-1 text-xs font-semibold text-mint">
+                        Дараагийн хичээл
+                        <ChevronRight className="h-3.5 w-3.5" />
+                      </span>
+                      <span className="mt-1 block truncate font-semibold text-offwhite">{nextLesson.title}</span>
+                    </button>
+                  )}
                 </div>
-              </div>
+              </>
             )}
           </div>
         </div>
       </main>
 
-      {/* ── MOBILE BOTTOM NAV ── */}
-      {(() => {
-        const allLessons = (course.lessons || []).sort((a, b) => a.order - b.order)
-        const currentIdx = allLessons.findIndex(l => l._id === selectedLesson?._id)
-        const prev = currentIdx > 0 ? allLessons[currentIdx - 1] : null
-        const next = currentIdx < allLessons.length - 1 ? allLessons[currentIdx + 1] : null
-        return (
-          <div className={`md:hidden fixed bottom-0 left-0 right-0 z-40 flex items-center border-t ${isDark ? 'bg-zinc-900 border-zinc-800' : 'bg-white border-zinc-200'}`}>
-            <button onClick={() => prev && setSelectedLesson(prev)} disabled={!prev}
-              className={`flex-1 flex items-center justify-center gap-1 py-3.5 text-sm font-medium transition-colors ${!prev ? 'opacity-30' : isDark ? 'text-zinc-300 hover:bg-zinc-800' : 'text-zinc-700 hover:bg-zinc-50'}`}>
-              <ChevronLeft className="w-4 h-4" /><span>Өмнөх</span>
-            </button>
-            <button onClick={() => setMobileMenuOpen(true)}
-              className={`flex-1 flex items-center justify-center gap-1.5 py-3.5 text-sm font-semibold border-x transition-colors ${isDark ? 'text-emerald-400 border-zinc-800 hover:bg-zinc-800' : 'text-emerald-600 border-zinc-200 hover:bg-zinc-50'}`}>
-              <BookOpen className="w-4 h-4" /><span>Хичээлүүд</span>
-            </button>
-            <button onClick={() => next && setSelectedLesson(next)} disabled={!next}
-              className={`flex-1 flex items-center justify-center gap-1 py-3.5 text-sm font-medium transition-colors ${!next ? 'opacity-30' : isDark ? 'text-zinc-300 hover:bg-zinc-800' : 'text-zinc-700 hover:bg-zinc-50'}`}>
-              <span>Дараах</span><ChevronRight className="w-4 h-4" />
-            </button>
-          </div>
-        )
-      })()}
+      {/* ── Mobile bottom nav ── */}
+      <div className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-3 border-t border-line bg-void-2/95 pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden">
+        <button
+          onClick={() => pick(prevLesson)}
+          disabled={!prevLesson}
+          className="flex items-center justify-center gap-1 py-4 text-sm font-medium text-grey disabled:opacity-30"
+        >
+          <ChevronLeft className="h-4 w-4" />
+          Өмнөх
+        </button>
+        <button
+          onClick={() => setMobileMenuOpen(true)}
+          className="flex items-center justify-center gap-1.5 border-x border-line py-4 text-sm font-semibold text-mint"
+        >
+          <ListVideo className="h-4 w-4" />
+          Хичээлүүд
+        </button>
+        <button
+          onClick={() => pick(nextLesson)}
+          disabled={!nextLesson}
+          className="flex items-center justify-center gap-1 py-4 text-sm font-semibold text-offwhite disabled:opacity-30"
+        >
+          Дараах
+          <ChevronRight className="h-4 w-4" />
+        </button>
+      </div>
 
       {showPaymentModal && course && (
         <PaymentModal
           course={course}
-          onClose={() => { setShowPaymentModal(false); refreshUser() }}
+          onClose={() => {
+            setShowPaymentModal(false)
+            refreshUser()
+          }}
         />
       )}
-    </div>
     </div>
   )
 }

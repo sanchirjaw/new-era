@@ -44,13 +44,13 @@ export default function ResetPasswordPage() {
   }
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen bg-muted/50">
       <Header />
       <div className="flex items-center justify-center py-12">
         <div className="w-full max-w-md space-y-8">
           <div className="text-center">
-            <h2 className="text-3xl font-bold text-gray-900">Reset Password</h2>
-            <p className="mt-2 text-sm text-gray-600">
+            <h2 className="text-3xl font-bold text-foreground">Reset Password</h2>
+            <p className="mt-2 text-sm text-muted-foreground">
               Enter your email address and we'll send you a link to reset your password.
             </p>
           </div>
@@ -68,10 +68,10 @@ export default function ResetPasswordPage() {
               />
             </div>
             {error && (
-              <div className="text-red-600 text-sm text-center">{error}</div>
+              <div className="text-red-400 text-sm text-center">{error}</div>
             )}
             {message && (
-              <div className="text-green-600 text-sm text-center">{message}</div>
+              <div className="text-emerald-400 text-sm text-center">{message}</div>
             )}
             <Button
               type="submit"
@@ -82,9 +82,9 @@ export default function ResetPasswordPage() {
             </Button>
           </form>
           <div className="text-center">
-            <p className="text-sm text-gray-600">
+            <p className="text-sm text-muted-foreground">
               Remember your password?{" "}
-              <Link href="/login" className="text-blue-600 hover:text-blue-500">
+              <Link href="/login" className="text-mint hover:text-mint">
                 Back to login
               </Link>
             </p>

@@ -17,13 +17,13 @@ import {
 
 // ── Themes ─────────────────────────────────────────────
 const THEMES = [
-  { id: "indigo",  bg: "#eef2ff", border: "#818cf8", text: "#3730a3", line: "#818cf8", name: "Цэнхэр" },
-  { id: "violet",  bg: "#f5f3ff", border: "#a78bfa", text: "#4c1d95", line: "#a78bfa", name: "Нил" },
+  { id: "indigo",  bg: "#eef2ff", border: "#7B61FF", text: "#3730a3", line: "#7B61FF", name: "Цэнхэр" },
+  { id: "violet",  bg: "#f5f3ff", border: "#7B61FF", text: "#4c1d95", line: "#7B61FF", name: "Нил" },
   { id: "rose",    bg: "#fff1f2", border: "#fb7185", text: "#9f1239", line: "#fb7185", name: "Ягаан" },
   { id: "amber",   bg: "#fffbeb", border: "#fbbf24", text: "#92400e", line: "#fbbf24", name: "Шар" },
   { id: "emerald", bg: "#ecfdf5", border: "#34d399", text: "#065f46", line: "#34d399", name: "Ногоон" },
-  { id: "sky",     bg: "#f0f9ff", border: "#38bdf8", text: "#0c4a6e", line: "#38bdf8", name: "Тэнгэр" },
-  { id: "slate",   bg: "#f8fafc", border: "#94a3b8", text: "#1e293b", line: "#94a3b8", name: "Саарал" },
+  { id: "sky",     bg: "#f0f9ff", border: "#00E5A0", text: "#0c4a6e", line: "#00E5A0", name: "Тэнгэр" },
+  { id: "slate",   bg: "#111316", border: "#A3A8A6", text: "#1e293b", line: "#A3A8A6", name: "Саарал" },
 ]
 const T = (id: string) => THEMES.find(t => t.id === id) ?? THEMES[0]
 
@@ -157,25 +157,25 @@ const nodeTypes: NodeTypes = { mind: MindNode }
 function CtxMenu({ x, y, nodeId, edgeId, onClose, onDelete, onDuplicate, onAddChild }: any) {
   return (
     <div style={{ position: "fixed", left: x, top: y, zIndex: 9999 }} onMouseLeave={onClose}>
-      <div className="bg-white rounded-2xl shadow-2xl border border-gray-100 py-1 w-44 overflow-hidden">
+      <div className="bg-card rounded-2xl shadow-2xl border border-border py-1 w-44 overflow-hidden">
         {nodeId && <>
           <button onClick={() => { onAddChild(nodeId); onClose() }}
-            className="w-full flex items-center gap-2.5 px-4 py-2 text-sm text-gray-700 hover:bg-gray-50">
-            <Plus className="h-3.5 w-3.5 text-indigo-500" /> Дэд node
+            className="w-full flex items-center gap-2.5 px-4 py-2 text-sm text-grey hover:bg-muted/50">
+            <Plus className="h-3.5 w-3.5 text-mint" /> Дэд node
           </button>
           <button onClick={() => { onDuplicate(nodeId); onClose() }}
-            className="w-full flex items-center gap-2.5 px-4 py-2 text-sm text-gray-700 hover:bg-gray-50">
+            className="w-full flex items-center gap-2.5 px-4 py-2 text-sm text-grey hover:bg-muted/50">
             <Copy className="h-3.5 w-3.5 text-sky-500" /> Хуулах
           </button>
-          <div className="border-t border-gray-100 my-1" />
+          <div className="border-t border-border my-1" />
           <button onClick={() => { onDelete(nodeId, null); onClose() }}
-            className="w-full flex items-center gap-2.5 px-4 py-2 text-sm text-rose-600 hover:bg-rose-50">
+            className="w-full flex items-center gap-2.5 px-4 py-2 text-sm text-rose-400 hover:bg-rose-500/10">
             <Trash2 className="h-3.5 w-3.5" /> Устгах
           </button>
         </>}
         {edgeId && (
           <button onClick={() => { onDelete(null, edgeId); onClose() }}
-            className="w-full flex items-center gap-2.5 px-4 py-2 text-sm text-rose-600 hover:bg-rose-50">
+            className="w-full flex items-center gap-2.5 px-4 py-2 text-sm text-rose-400 hover:bg-rose-500/10">
             <Trash2 className="h-3.5 w-3.5" /> Холболт устгах
           </button>
         )}
@@ -197,32 +197,32 @@ function BoardSidebar({ boards, activeId, onSelect, onCreate, onDelete, onRename
   const filtered = boards.filter(b => (b.name ?? "").toLowerCase().includes(search.toLowerCase()))
 
   return (
-    <div className="w-52 bg-white border-r border-gray-100 flex flex-col flex-shrink-0 h-full">
-      <div className="px-3 pt-3 pb-2 border-b border-gray-100 flex-shrink-0">
+    <div className="w-52 bg-card border-r border-border flex flex-col flex-shrink-0 h-full">
+      <div className="px-3 pt-3 pb-2 border-b border-border flex-shrink-0">
         <div className="flex items-center justify-between mb-2">
           <div className="flex items-center gap-1.5">
-            <Layers className="h-3.5 w-3.5 text-gray-400" />
-            <span className="text-[11px] font-semibold text-gray-500 uppercase tracking-wide">Зураглалууд</span>
+            <Layers className="h-3.5 w-3.5 text-muted-foreground" />
+            <span className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wide">Зураглалууд</span>
           </div>
-          <button onClick={onCreate} className="p-1 rounded-lg hover:bg-indigo-50 text-indigo-500" title="Шинэ">
+          <button onClick={onCreate} className="p-1 rounded-lg hover:bg-mint/10 text-mint" title="Шинэ">
             <FilePlus className="h-3.5 w-3.5" />
           </button>
         </div>
         <div className="relative">
-          <Search className="h-3 w-3 text-gray-300 absolute left-2.5 top-2.5" />
+          <Search className="h-3 w-3 text-grey absolute left-2.5 top-2.5" />
           <input type="text" placeholder="Хайх..." value={search} onChange={e => setSearch(e.target.value)}
-            className="w-full text-[11px] pl-7 pr-2 py-1.5 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-200 bg-gray-50" />
+            className="w-full text-[11px] pl-7 pr-2 py-1.5 border border-border rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-200 bg-muted/50" />
         </div>
       </div>
 
       <div className="flex-1 overflow-y-auto py-1.5">
         {loading ? (
-          <div className="flex justify-center py-6"><Loader2 className="h-5 w-5 animate-spin text-gray-300" /></div>
+          <div className="flex justify-center py-6"><Loader2 className="h-5 w-5 animate-spin text-grey" /></div>
         ) : filtered.length === 0 ? (
-          <p className="text-center py-6 text-[11px] text-gray-300">Зураглал байхгүй</p>
+          <p className="text-center py-6 text-[11px] text-grey">Зураглал байхгүй</p>
         ) : filtered.map(b => (
           <div key={b._id}
-            className={`group mx-1.5 mb-0.5 rounded-xl transition-colors ${activeId === b._id ? "bg-indigo-50" : "hover:bg-gray-50"}`}>
+            className={`group mx-1.5 mb-0.5 rounded-xl transition-colors ${activeId === b._id ? "bg-mint/10" : "hover:bg-muted/50"}`}>
             {renamingId === b._id ? (
               <div className="px-2.5 py-2">
                 <input autoFocus value={renameVal} onChange={e => setRenameVal(e.target.value)}
@@ -231,22 +231,22 @@ function BoardSidebar({ boards, activeId, onSelect, onCreate, onDelete, onRename
                     if (e.key === "Enter") { onRename(b._id, renameVal); setRenamingId(null) }
                     if (e.key === "Escape") setRenamingId(null)
                   }}
-                  className="w-full text-[11px] border border-indigo-300 rounded-lg px-2 py-1 focus:outline-none" />
+                  className="w-full text-[11px] border border-mint/40 rounded-lg px-2 py-1 focus:outline-none" />
               </div>
             ) : (
               <button className="w-full text-left px-2.5 py-2.5" onClick={() => onSelect(b._id)}>
                 <div className="flex items-start justify-between gap-1">
                   <div className="flex-1 min-w-0">
-                    <p className={`text-[11px] font-medium truncate ${activeId === b._id ? "text-indigo-700" : "text-gray-700"}`}>{b.name}</p>
-                    <p className="text-[9px] text-gray-400 mt-0.5">{b.nodeCount} node</p>
+                    <p className={`text-[11px] font-medium truncate ${activeId === b._id ? "text-mint" : "text-grey"}`}>{b.name}</p>
+                    <p className="text-[9px] text-muted-foreground mt-0.5">{b.nodeCount} node</p>
                   </div>
                   <div className="flex gap-0.5 opacity-0 group-hover:opacity-100 transition-opacity flex-shrink-0 mt-0.5">
                     <button onClick={e => { e.stopPropagation(); setRenamingId(b._id); setRenameVal(b.name) }}
-                      className="p-1 rounded hover:bg-white text-gray-400 hover:text-gray-600">
+                      className="p-1 rounded hover:bg-card text-muted-foreground hover:text-muted-foreground">
                       <Pencil className="h-2.5 w-2.5" />
                     </button>
                     <button onClick={e => { e.stopPropagation(); if (confirm(`"${b.name}" устгах уу?`)) onDelete(b._id) }}
-                      className="p-1 rounded hover:bg-rose-50 text-gray-400 hover:text-rose-500">
+                      className="p-1 rounded hover:bg-rose-500/10 text-muted-foreground hover:text-rose-500">
                       <Trash2 className="h-2.5 w-2.5" />
                     </button>
                   </div>
@@ -257,9 +257,9 @@ function BoardSidebar({ boards, activeId, onSelect, onCreate, onDelete, onRename
         ))}
       </div>
 
-      <div className="p-2.5 border-t border-gray-100 flex-shrink-0">
+      <div className="p-2.5 border-t border-border flex-shrink-0">
         <button onClick={onCreate}
-          className="w-full flex items-center justify-center gap-1.5 py-2 rounded-xl text-[11px] font-medium text-indigo-600 bg-indigo-50 hover:bg-indigo-100 transition-colors">
+          className="w-full flex items-center justify-center gap-1.5 py-2 rounded-xl text-[11px] font-medium text-mint bg-mint/10 hover:bg-mint/15 transition-colors">
           <Plus className="h-3 w-3" /> Шинэ зураглал
         </button>
       </div>
@@ -539,7 +539,7 @@ function MindCanvas({ boardId, onBoardUpdate }: {
 
   if (!boardId) {
     return (
-      <div className="flex items-center justify-center h-full flex-col gap-3 text-gray-400">
+      <div className="flex items-center justify-center h-full flex-col gap-3 text-muted-foreground">
         <Layers className="h-12 w-12 opacity-20" />
         <p className="text-sm font-medium">Зүүн талаас зураглал сонгоно уу</p>
       </div>
@@ -549,13 +549,13 @@ function MindCanvas({ boardId, onBoardUpdate }: {
   return (
     <div className="flex flex-col h-full">
       {/* Toolbar */}
-      <div className="flex items-center gap-1.5 px-4 py-2 bg-white border-b border-gray-100 flex-shrink-0 flex-wrap">
+      <div className="flex items-center gap-1.5 px-4 py-2 bg-card border-b border-border flex-shrink-0 flex-wrap">
         <button onClick={() => {
           if (histIdx.current <= 0) return
           histIdx.current--
           const s = hist.current[histIdx.current]
           setNodes(wire(s.nodes)); setEdges(s.edges)
-        }} title="Ctrl+Z" className="p-2 rounded-xl hover:bg-gray-100 text-gray-500">
+        }} title="Ctrl+Z" className="p-2 rounded-xl hover:bg-muted text-muted-foreground">
           <Undo2 className="h-4 w-4" />
         </button>
         <button onClick={() => {
@@ -563,34 +563,34 @@ function MindCanvas({ boardId, onBoardUpdate }: {
           histIdx.current++
           const s = hist.current[histIdx.current]
           setNodes(wire(s.nodes)); setEdges(s.edges)
-        }} title="Ctrl+Y" className="p-2 rounded-xl hover:bg-gray-100 text-gray-500">
+        }} title="Ctrl+Y" className="p-2 rounded-xl hover:bg-muted text-muted-foreground">
           <Redo2 className="h-4 w-4" />
         </button>
-        <div className="h-5 w-px bg-gray-200 mx-1" />
+        <div className="h-5 w-px bg-muted mx-1" />
         {ETYPES.map(et => (
           <button key={et.id} onClick={() => setEdgeStyle(et.id)}
             className={`px-2.5 py-1.5 rounded-xl text-xs font-medium transition-colors ${
-              edgeStyle === et.id ? "bg-gray-900 text-white" : "text-gray-500 hover:bg-gray-100"
+              edgeStyle === et.id ? "bg-void-2 text-white" : "text-muted-foreground hover:bg-muted"
             }`}>{et.label}</button>
         ))}
-        <div className="h-5 w-px bg-gray-200 mx-1" />
-        <button onClick={autoLayout} className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium text-gray-600 hover:bg-gray-100">
+        <div className="h-5 w-px bg-muted mx-1" />
+        <button onClick={autoLayout} className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium text-muted-foreground hover:bg-muted">
           <LayoutGrid className="h-3.5 w-3.5" /> Layout
         </button>
-        <button onClick={() => fitView({ padding: 0.25 })} className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium text-gray-600 hover:bg-gray-100">
+        <button onClick={() => fitView({ padding: 0.25 })} className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium text-muted-foreground hover:bg-muted">
           <AlignCenter className="h-3.5 w-3.5" /> Fit
         </button>
         {hasSelected && (
-          <button onClick={deleteSelected} className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium text-rose-600 hover:bg-rose-50">
+          <button onClick={deleteSelected} className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium text-rose-400 hover:bg-rose-500/10">
             <Trash2 className="h-3.5 w-3.5" /> Устгах
           </button>
         )}
         <div className="flex-1" />
-        <button onClick={addRoot} className="flex items-center gap-1.5 px-3 py-1.5 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 rounded-xl text-xs font-medium">
+        <button onClick={addRoot} className="flex items-center gap-1.5 px-3 py-1.5 bg-mint/10 hover:bg-mint/15 text-mint rounded-xl text-xs font-medium">
           <Plus className="h-3.5 w-3.5" /> Санаа нэмэх
         </button>
         <button onClick={handleSave} disabled={saving}
-          className={`flex items-center gap-1.5 px-4 py-1.5 rounded-xl text-xs font-medium transition-all ${saved ? "bg-emerald-500 text-white" : "bg-gray-900 hover:bg-gray-700 text-white"}`}>
+          className={`flex items-center gap-1.5 px-4 py-1.5 rounded-xl text-xs font-medium transition-all ${saved ? "bg-emerald-500 text-white" : "bg-void-2 hover:bg-line-strong text-white"}`}>
           {saving ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : saved ? <CheckCircle2 className="h-3.5 w-3.5" /> : <Save className="h-3.5 w-3.5" />}
           {saved ? "Хадгалагдлаа!" : "Хадгалах"}
         </button>
@@ -600,7 +600,7 @@ function MindCanvas({ boardId, onBoardUpdate }: {
         {/* ReactFlow canvas */}
         <div className="flex-1 relative">
           {loading ? (
-            <div className="flex items-center justify-center h-full text-gray-400">
+            <div className="flex items-center justify-center h-full text-muted-foreground">
               <Loader2 className="h-6 w-6 animate-spin mr-2" /> Ачааллаж байна...
             </div>
           ) : (
@@ -616,21 +616,21 @@ function MindCanvas({ boardId, onBoardUpdate }: {
               minZoom={0.1} maxZoom={3}
               deleteKeyCode="Delete"
               connectionMode={ConnectionMode.Loose}
-              style={{ background: "#f8fafc" }}
+              style={{ background: "#111316" }}
             >
-              <Background color="#e2e8f0" gap={24} size={1} />
-              <Controls style={{ background: "white", border: "1px solid #e2e8f0", borderRadius: 14, boxShadow: "0 2px 10px rgba(0,0,0,0.07)" }} />
+              <Background color="#24282D" gap={24} size={1} />
+              <Controls style={{ background: "white", border: "1px solid #24282D", borderRadius: 14, boxShadow: "0 2px 10px rgba(0,0,0,0.07)" }} />
               <MiniMap nodeColor={n => T((n.data?.theme as string) ?? "indigo").line}
-                style={{ background: "white", border: "1px solid #e2e8f0", borderRadius: 14 }}
+                style={{ background: "white", border: "1px solid #24282D", borderRadius: 14 }}
                 zoomable pannable />
 
               {nodes.length === 0 && (
                 <Panel position="top-center">
-                  <div className="bg-white rounded-3xl px-8 py-6 shadow-sm border border-gray-100 text-center mt-20">
-                    <Brain className="h-10 w-10 text-gray-200 mx-auto mb-3" />
-                    <p className="text-sm font-semibold text-gray-500 mb-1">Санаагаа эхлүүлцгээе</p>
+                  <div className="bg-card rounded-3xl px-8 py-6 shadow-sm border border-border text-center mt-20">
+                    <Brain className="h-10 w-10 text-grey mx-auto mb-3" />
+                    <p className="text-sm font-semibold text-muted-foreground mb-1">Санаагаа эхлүүлцгээе</p>
                     <button onClick={addRoot}
-                      className="mt-3 px-5 py-2 bg-indigo-600 text-white rounded-2xl text-sm font-medium hover:bg-indigo-500">
+                      className="mt-3 px-5 py-2 bg-mint text-void rounded-2xl text-sm font-medium hover:bg-mint">
                       <Plus className="h-4 w-4 inline mr-1" /> Эхний node
                     </button>
                   </div>
@@ -639,24 +639,24 @@ function MindCanvas({ boardId, onBoardUpdate }: {
             </ReactFlow>
           )}
 
-          <div className="absolute bottom-3 left-1/2 -translate-x-1/2 flex items-center gap-3 bg-white/90 backdrop-blur-sm rounded-2xl px-4 py-2 shadow-sm border border-gray-100 text-xs text-gray-400 pointer-events-none whitespace-nowrap">
-            <span>Hover → <b className="text-gray-500">+</b></span>
-            <span><b className="text-gray-500">Tab</b> child</span>
+          <div className="absolute bottom-3 left-1/2 -translate-x-1/2 flex items-center gap-3 bg-white/90 backdrop-blur-sm rounded-2xl px-4 py-2 shadow-sm border border-border text-xs text-muted-foreground pointer-events-none whitespace-nowrap">
+            <span>Hover → <b className="text-muted-foreground">+</b></span>
+            <span><b className="text-muted-foreground">Tab</b> child</span>
             <span>Давхар дарж засах</span>
-            <span><b className="text-gray-500">Del</b> устгах</span>
-            <span><b className="text-gray-500">Ctrl+Z/Y</b></span>
+            <span><b className="text-muted-foreground">Del</b> устгах</span>
+            <span><b className="text-muted-foreground">Ctrl+Z/Y</b></span>
           </div>
         </div>
 
         {/* Properties panel */}
         {(selNode || selEdgeId) && (
-          <div className="w-60 bg-white border-l border-gray-100 flex flex-col overflow-y-auto flex-shrink-0">
-            <div className="p-4 border-b border-gray-100 flex items-center justify-between flex-shrink-0">
+          <div className="w-60 bg-card border-l border-border flex flex-col overflow-y-auto flex-shrink-0">
+            <div className="p-4 border-b border-border flex items-center justify-between flex-shrink-0">
               <div className="flex items-center gap-2">
-                <Settings2 className="h-4 w-4 text-gray-400" />
-                <span className="text-sm font-semibold text-gray-700">{selNode ? "Node" : "Холболт"}</span>
+                <Settings2 className="h-4 w-4 text-muted-foreground" />
+                <span className="text-sm font-semibold text-grey">{selNode ? "Node" : "Холболт"}</span>
               </div>
-              <button onClick={() => { setSelNode(null); setSelEdgeId(null) }} className="text-gray-300 hover:text-gray-500">
+              <button onClick={() => { setSelNode(null); setSelEdgeId(null) }} className="text-grey hover:text-muted-foreground">
                 <X className="h-4 w-4" />
               </button>
             </div>
@@ -665,9 +665,9 @@ function MindCanvas({ boardId, onBoardUpdate }: {
               <div className="p-4 space-y-4">
                 {/* Image upload */}
                 <div>
-                  <label className="block text-xs font-medium text-gray-500 mb-1.5">Зураг</label>
+                  <label className="block text-xs font-medium text-muted-foreground mb-1.5">Зураг</label>
                   {selNode.data.image ? (
-                    <div className="relative rounded-xl overflow-hidden border border-gray-200">
+                    <div className="relative rounded-xl overflow-hidden border border-border">
                       {/* eslint-disable-next-line @next/next/no-img-element */}
                       <img src={selNode.data.image as string} alt=""
                         className="w-full h-28 object-cover" />
@@ -678,12 +678,12 @@ function MindCanvas({ boardId, onBoardUpdate }: {
                       </button>
                     </div>
                   ) : (
-                    <label className="flex flex-col items-center justify-center gap-1.5 border-2 border-dashed border-gray-200 rounded-xl p-4 cursor-pointer hover:border-indigo-300 hover:bg-indigo-50/50 transition-colors">
-                      <div className="w-8 h-8 bg-gray-100 rounded-xl flex items-center justify-center">
-                        <ImageIcon className="h-4 w-4 text-gray-400" />
+                    <label className="flex flex-col items-center justify-center gap-1.5 border-2 border-dashed border-border rounded-xl p-4 cursor-pointer hover:border-mint/40 hover:bg-indigo-50/50 transition-colors">
+                      <div className="w-8 h-8 bg-muted rounded-xl flex items-center justify-center">
+                        <ImageIcon className="h-4 w-4 text-muted-foreground" />
                       </div>
-                      <span className="text-xs text-gray-400">Зураг оруулах</span>
-                      <span className="text-[10px] text-gray-300">JPG, PNG, GIF, WebP</span>
+                      <span className="text-xs text-muted-foreground">Зураг оруулах</span>
+                      <span className="text-[10px] text-grey">JPG, PNG, GIF, WebP</span>
                       <input type="file" accept="image/*" className="hidden"
                         onChange={e => {
                           const file = e.target.files?.[0]
@@ -697,32 +697,32 @@ function MindCanvas({ boardId, onBoardUpdate }: {
                 </div>
 
                 <div>
-                  <label className="block text-xs font-medium text-gray-500 mb-1.5">Гарчиг</label>
+                  <label className="block text-xs font-medium text-muted-foreground mb-1.5">Гарчиг</label>
                   <input key={selNode.id} type="text" defaultValue={selNode.data.label as string}
                     onBlur={e => updateNode("label", e.target.value)}
                     onKeyDown={e => e.key === "Enter" && (e.target as HTMLInputElement).blur()}
-                    className="w-full text-sm border border-gray-200 rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-300" />
+                    className="w-full text-sm border border-border rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-mint/40" />
                 </div>
                 <div>
-                  <label className="block text-xs font-medium text-gray-500 mb-1.5">Тэмдэглэл</label>
+                  <label className="block text-xs font-medium text-muted-foreground mb-1.5">Тэмдэглэл</label>
                   <textarea key={`note_${selNode.id}`} defaultValue={selNode.data.note as string ?? ""}
                     onBlur={e => updateNode("note", e.target.value)}
                     rows={2} placeholder="Нэмэлт тайлбар..."
-                    className="w-full text-sm border border-gray-200 rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-300 resize-none" />
+                    className="w-full text-sm border border-border rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-mint/40 resize-none" />
                 </div>
                 <div>
-                  <label className="block text-xs font-medium text-gray-500 mb-1.5">Хэлбэр</label>
+                  <label className="block text-xs font-medium text-muted-foreground mb-1.5">Хэлбэр</label>
                   <div className="grid grid-cols-5 gap-1">
                     {SHAPES.map(s => (
                       <button key={s.id} onClick={() => updateNode("shape", s.id)}
                         className={`py-1.5 rounded-lg text-base border transition-colors ${
-                          (selNode.data.shape ?? "card") === s.id ? "bg-gray-900 text-white border-gray-900" : "border-gray-200 hover:bg-gray-50 text-gray-600"
+                          (selNode.data.shape ?? "card") === s.id ? "bg-void-2 text-white border-gray-900" : "border-border hover:bg-muted/50 text-muted-foreground"
                         }`}>{s.icon}</button>
                     ))}
                   </div>
                 </div>
                 <div>
-                  <label className="block text-xs font-medium text-gray-500 mb-2">Өнгө</label>
+                  <label className="block text-xs font-medium text-muted-foreground mb-2">Өнгө</label>
                   <div className="flex flex-wrap gap-2">
                     {THEMES.map(t => (
                       <button key={t.id} onClick={() => updateNode("theme", t.id)} title={t.name}
@@ -738,23 +738,23 @@ function MindCanvas({ boardId, onBoardUpdate }: {
                   </div>
                 </div>
                 <div className="flex items-center justify-between">
-                  <span className="text-xs font-medium text-gray-500">Үндсэн node</span>
+                  <span className="text-xs font-medium text-muted-foreground">Үндсэн node</span>
                   <button onClick={() => updateNode("isRoot", !selNode.data.isRoot)}
-                    className={`relative w-10 h-5 rounded-full transition-colors ${selNode.data.isRoot ? "bg-indigo-500" : "bg-gray-200"}`}>
-                    <div className={`absolute top-0.5 h-4 w-4 bg-white rounded-full shadow transition-transform ${selNode.data.isRoot ? "translate-x-5" : "translate-x-0.5"}`} />
+                    className={`relative w-10 h-5 rounded-full transition-colors ${selNode.data.isRoot ? "bg-mint" : "bg-muted"}`}>
+                    <div className={`absolute top-0.5 h-4 w-4 bg-card rounded-full shadow transition-transform ${selNode.data.isRoot ? "translate-x-5" : "translate-x-0.5"}`} />
                   </button>
                 </div>
-                <div className="border-t border-gray-100 pt-3 space-y-1">
+                <div className="border-t border-border pt-3 space-y-1">
                   <button onClick={() => addChild(selNode.id)}
-                    className="w-full flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-medium text-gray-600 hover:bg-gray-50">
-                    <Plus className="h-3.5 w-3.5 text-indigo-500" /> Дэд node нэмэх
+                    className="w-full flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-medium text-muted-foreground hover:bg-muted/50">
+                    <Plus className="h-3.5 w-3.5 text-mint" /> Дэд node нэмэх
                   </button>
                   <button onClick={() => duplicate(selNode.id)}
-                    className="w-full flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-medium text-gray-600 hover:bg-gray-50">
+                    className="w-full flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-medium text-muted-foreground hover:bg-muted/50">
                     <Copy className="h-3.5 w-3.5 text-sky-500" /> Хуулах
                   </button>
                   <button onClick={() => deleteItem(selNode.id, null)}
-                    className="w-full flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-medium text-rose-600 hover:bg-rose-50">
+                    className="w-full flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-medium text-rose-400 hover:bg-rose-500/10">
                     <Trash2 className="h-3.5 w-3.5" /> Устгах
                   </button>
                 </div>
@@ -764,26 +764,26 @@ function MindCanvas({ boardId, onBoardUpdate }: {
             {selEdgeId && !selNode && (
               <div className="p-4 space-y-4">
                 <div>
-                  <label className="block text-xs font-medium text-gray-500 mb-1.5">Шугамын төрөл</label>
+                  <label className="block text-xs font-medium text-muted-foreground mb-1.5">Шугамын төрөл</label>
                   <div className="flex flex-col gap-1">
                     {ETYPES.map(et => (
                       <button key={et.id} onClick={() => updateEdge("type", et.id)}
                         className={`px-3 py-2 rounded-xl text-xs font-medium text-left transition-colors ${
-                          edges.find(e => e.id === selEdgeId)?.type === et.id ? "bg-gray-900 text-white" : "text-gray-600 hover:bg-gray-50"
+                          edges.find(e => e.id === selEdgeId)?.type === et.id ? "bg-void-2 text-white" : "text-muted-foreground hover:bg-muted/50"
                         }`}>{et.label}</button>
                     ))}
                   </div>
                 </div>
                 <div>
-                  <label className="block text-xs font-medium text-gray-500 mb-1.5">Шошго</label>
+                  <label className="block text-xs font-medium text-muted-foreground mb-1.5">Шошго</label>
                   <input type="text" defaultValue={edges.find(e => e.id === selEdgeId)?.label as string ?? ""}
                     onBlur={e => updateEdge("label", e.target.value)}
                     placeholder="Холболтын нэр..."
-                    className="w-full text-sm border border-gray-200 rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-300" />
+                    className="w-full text-sm border border-border rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-mint/40" />
                 </div>
-                <div className="border-t border-gray-100 pt-3">
+                <div className="border-t border-border pt-3">
                   <button onClick={() => deleteItem(null, selEdgeId)}
-                    className="w-full flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-medium text-rose-600 hover:bg-rose-50">
+                    className="w-full flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-medium text-rose-400 hover:bg-rose-500/10">
                     <Trash2 className="h-3.5 w-3.5" /> Устгах
                   </button>
                 </div>
@@ -809,8 +809,8 @@ function MindCanvas({ boardId, onBoardUpdate }: {
         .react-flow__node-mind.selected .mind-handle { opacity: 1 !important; }
 
         /* Connection line while dragging */
-        .react-flow__connection-path { stroke: #818cf8 !important; stroke-width: 2.5 !important; }
-        .react-flow__connectionline { stroke: #818cf8 !important; stroke-width: 2.5 !important; }
+        .react-flow__connection-path { stroke: #7B61FF !important; stroke-width: 2.5 !important; }
+        .react-flow__connectionline { stroke: #7B61FF !important; stroke-width: 2.5 !important; }
 
         /* Target handles: large invisible hit area */
         .react-flow__node-mind .react-flow__handle-target { opacity: 0 !important; }
@@ -881,19 +881,19 @@ function Inner() {
   }
 
   return (
-    <div style={{ height: "100vh" }} className="flex flex-col bg-gray-50">
-      <div className="bg-gradient-to-r from-[#1a1f36] to-[#23294a] px-5 py-3 flex items-center gap-3 flex-shrink-0 border-b border-white/5">
-        <Link href="/admin/personal" className="flex items-center gap-1.5 text-slate-400 hover:text-white text-sm transition-colors">
+    <div style={{ height: "100vh" }} className="flex flex-col bg-muted/50">
+      <div className="bg-void-2 px-5 py-3 flex items-center gap-3 flex-shrink-0 border-b border-white/5">
+        <Link href="/admin/personal" className="flex items-center gap-1.5 text-muted-foreground hover:text-white text-sm transition-colors">
           <ChevronLeft className="h-4 w-4" />
         </Link>
         <button onClick={() => setLeftOpen(v => !v)}
-          className="p-1.5 rounded-xl hover:bg-white/10 text-slate-400 hover:text-white transition-colors">
+          className="p-1.5 rounded-xl hover:bg-white/10 text-muted-foreground hover:text-white transition-colors">
           <Layers className="h-4 w-4" />
         </button>
         <Brain className="h-5 w-5 text-violet-400" />
         <span className="text-white font-semibold text-sm">{activeName || "Mind Map"}</span>
         <div className="flex-1" />
-        <span className="text-slate-500 text-xs">{boards.length} зураглал</span>
+        <span className="text-muted-foreground text-xs">{boards.length} зураглал</span>
         <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
       </div>
 

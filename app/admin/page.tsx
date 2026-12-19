@@ -61,10 +61,10 @@ function todayISO() { return new Date().toISOString().slice(0, 10) }
 
 /* ─── Trend badge ────────────────────────────────────────── */
 function Trend({ value }: { value: number }) {
-  if (value === 0) return <span className="text-xs text-slate-300">—</span>
+  if (value === 0) return <span className="text-xs text-grey">—</span>
   const up = value > 0
   return (
-    <span className={`inline-flex items-center gap-0.5 text-xs font-bold px-2 py-0.5 rounded-full ${up ? "bg-emerald-100 text-emerald-600" : "bg-rose-100 text-rose-500"}`}>
+    <span className={`inline-flex items-center gap-0.5 text-xs font-bold px-2 py-0.5 rounded-full ${up ? "bg-emerald-500/15 text-emerald-400" : "bg-rose-500/15 text-rose-400"}`}>
       {up ? <TrendingUp className="w-3 h-3" /> : <TrendingDown className="w-3 h-3" />}
       {Math.abs(value)}%
     </span>
@@ -78,16 +78,16 @@ function KpiCard({ label, value, sub, icon: Icon, gradient, trend, onClick }: {
 }) {
   return (
     <div onClick={onClick}
-      className={`bg-white rounded-3xl p-5 shadow-sm border border-slate-100 hover:shadow-md transition-all ${onClick ? "cursor-pointer" : ""}`}>
+      className={`bg-card rounded-3xl p-5 border border-border transition-colors ${onClick ? "cursor-pointer hover:border-line-strong" : ""}`}>
       <div className="flex items-start justify-between mb-4">
-        <div className={`w-11 h-11 rounded-2xl bg-gradient-to-br ${gradient} flex items-center justify-center shadow-sm`}>
-          <Icon className="w-5 h-5 text-white" />
+        <div className="w-11 h-11 rounded-2xl bg-void-3 flex items-center justify-center">
+          <Icon className="w-5 h-5 text-mint" />
         </div>
         {trend !== undefined && <Trend value={trend} />}
       </div>
-      <p className="text-2xl font-black text-slate-800 tracking-tight">{value}</p>
-      <p className="text-sm font-semibold text-slate-400 mt-0.5">{label}</p>
-      {sub && <p className="text-xs text-slate-300 mt-1">{sub}</p>}
+      <p className="text-2xl font-black text-foreground tracking-tight">{value}</p>
+      <p className="text-sm font-semibold text-muted-foreground mt-0.5">{label}</p>
+      {sub && <p className="text-xs text-grey mt-1">{sub}</p>}
     </div>
   )
 }
@@ -99,17 +99,17 @@ function ActivityRow({ item }: { item: ActivityItem }) {
       ? <CheckCircle className="w-3.5 h-3.5 text-emerald-500" />
       : item.status === "pending" ? <Clock className="w-3.5 h-3.5 text-amber-400" />
       : item.status === "failed"  ? <XCircle className="w-3.5 h-3.5 text-rose-400" />
-      : <AlertCircle className="w-3.5 h-3.5 text-blue-400" />
+      : <AlertCircle className="w-3.5 h-3.5 text-mint" />
   return (
-    <div className="flex items-center gap-3 py-2.5 border-b border-slate-50 last:border-0">
-      <div className="w-8 h-8 bg-slate-100 rounded-2xl flex items-center justify-center text-sm shrink-0">{item.icon}</div>
+    <div className="flex items-center gap-3 py-2.5 border-b border-border last:border-0">
+      <div className="w-8 h-8 bg-muted rounded-2xl flex items-center justify-center text-sm shrink-0">{item.icon}</div>
       <div className="flex-1 min-w-0">
-        <p className="text-sm font-semibold text-slate-700 truncate">{item.title}</p>
-        <p className="text-xs text-slate-400 truncate">{item.description}</p>
+        <p className="text-sm font-semibold text-grey truncate">{item.title}</p>
+        <p className="text-xs text-muted-foreground truncate">{item.description}</p>
       </div>
       <div className="shrink-0 text-right">
         <div className="flex justify-end mb-0.5">{icon}</div>
-        <p className="text-[10px] text-slate-400">{timeAgo(item.timestamp)}</p>
+        <p className="text-[10px] text-muted-foreground">{timeAgo(item.timestamp)}</p>
       </div>
     </div>
   )
@@ -140,50 +140,50 @@ function AddExpenseModal({ open, onClose, onSaved }: { open: boolean; onClose: (
   if (!open) return null
   return (
     <div className="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-      <div className="bg-white rounded-3xl shadow-2xl w-full max-w-md">
-        <div className="flex items-center justify-between px-6 py-5 border-b border-slate-50">
-          <h2 className="text-base font-bold text-slate-800 flex items-center gap-2">
-            <Receipt className="w-5 h-5 text-orange-500" /> Зарлага нэмэх
+      <div className="bg-card rounded-3xl shadow-2xl w-full max-w-md">
+        <div className="flex items-center justify-between px-6 py-5 border-b border-border">
+          <h2 className="text-base font-bold text-foreground flex items-center gap-2">
+            <Receipt className="w-5 h-5 text-amber-300" /> Зарлага нэмэх
           </h2>
-          <button onClick={onClose} className="w-8 h-8 flex items-center justify-center rounded-xl hover:bg-slate-100 transition-colors">
-            <X className="w-4 h-4 text-slate-500" />
+          <button onClick={onClose} className="w-8 h-8 flex items-center justify-center rounded-xl hover:bg-muted transition-colors">
+            <X className="w-4 h-4 text-muted-foreground" />
           </button>
         </div>
         <div className="p-6 space-y-4">
           <div>
-            <label className="text-xs font-semibold text-slate-400 mb-1.5 block">Тайлбар</label>
+            <label className="text-xs font-semibold text-muted-foreground mb-1.5 block">Тайлбар</label>
             <input value={form.description} onChange={e => setForm(f => ({ ...f, description: e.target.value }))}
-              className="w-full bg-slate-50 border-0 rounded-2xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-orange-200"
+              className="w-full bg-muted/50 border-0 rounded-2xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-orange-200"
               placeholder="Серверийн төлбөр..." />
           </div>
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="text-xs font-semibold text-slate-400 mb-1.5 block">Дүн (₮)</label>
+              <label className="text-xs font-semibold text-muted-foreground mb-1.5 block">Дүн (₮)</label>
               <input type="number" value={form.amount} onChange={e => setForm(f => ({ ...f, amount: e.target.value }))}
-                className="w-full bg-slate-50 border-0 rounded-2xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-orange-200"
+                className="w-full bg-muted/50 border-0 rounded-2xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-orange-200"
                 placeholder="50000" />
             </div>
             <div>
-              <label className="text-xs font-semibold text-slate-400 mb-1.5 block">Огноо</label>
+              <label className="text-xs font-semibold text-muted-foreground mb-1.5 block">Огноо</label>
               <input type="date" value={form.date} onChange={e => setForm(f => ({ ...f, date: e.target.value }))}
-                className="w-full bg-slate-50 border-0 rounded-2xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-orange-200" />
+                className="w-full bg-muted/50 border-0 rounded-2xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-orange-200" />
             </div>
           </div>
           <div>
-            <label className="text-xs font-semibold text-slate-400 mb-1.5 block">Ангилал</label>
+            <label className="text-xs font-semibold text-muted-foreground mb-1.5 block">Ангилал</label>
             <select value={form.category} onChange={e => setForm(f => ({ ...f, category: e.target.value }))}
-              className="w-full bg-slate-50 border-0 rounded-2xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-orange-200 bg-white">
+              className="w-full bg-muted/50 border-0 rounded-2xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-orange-200 bg-card">
               {EXP_CATS.map(c => <option key={c} value={c}>{c}</option>)}
             </select>
           </div>
           {err && <p className="text-xs text-rose-500 font-semibold">{err}</p>}
         </div>
         <div className="flex gap-3 px-6 pb-6">
-          <button onClick={onClose} className="flex-1 bg-slate-100 text-slate-600 rounded-2xl py-3 text-sm font-bold hover:bg-slate-200 transition-colors">
+          <button onClick={onClose} className="flex-1 bg-muted text-muted-foreground rounded-2xl py-3 text-sm font-bold hover:bg-muted transition-colors">
             Болих
           </button>
           <button onClick={handleSave} disabled={saving}
-            className="flex-1 bg-orange-500 hover:bg-orange-600 text-white rounded-2xl py-3 text-sm font-bold transition-colors disabled:opacity-60">
+            className="flex-1 bg-mint hover:bg-mint text-void rounded-2xl py-3 text-sm font-bold transition-colors disabled:opacity-60">
             {saving ? "Хадгалж байна..." : "Хадгалах"}
           </button>
         </div>
@@ -194,7 +194,7 @@ function AddExpenseModal({ open, onClose, onSaved }: { open: boolean; onClose: (
 
 /* ─── Skeleton ───────────────────────────────────────────── */
 function Sk({ className }: { className?: string }) {
-  return <div className={`bg-slate-100 rounded-2xl animate-pulse ${className}`} />
+  return <div className={`bg-muted rounded-2xl animate-pulse ${className}`} />
 }
 
 /* ─── Main ───────────────────────────────────────────────── */
@@ -286,9 +286,9 @@ export default function AdminDashboard() {
   const MonthlyTooltip = ({ active, payload, label }: any) => {
     if (!active || !payload?.length) return null
     return (
-      <div className="bg-white border border-slate-100 rounded-2xl shadow-xl px-4 py-3 text-sm">
-        <p className="font-bold text-slate-700 mb-2">{label}</p>
-        <p className="text-blue-600 font-semibold">₮{fmt(payload[0]?.value ?? 0)}</p>
+      <div className="bg-card border border-border rounded-2xl shadow-xl px-4 py-3 text-sm">
+        <p className="font-bold text-grey mb-2">{label}</p>
+        <p className="text-mint font-semibold">₮{fmt(payload[0]?.value ?? 0)}</p>
         <p className="text-violet-500">{payload[1]?.value ?? 0} элсэгч</p>
       </div>
     )
@@ -297,11 +297,11 @@ export default function AdminDashboard() {
     if (!active || !payload?.length) return null
     const get = (k: string) => payload.find((p: any) => p.dataKey === k)?.value ?? 0
     return (
-      <div className="bg-white border border-slate-100 rounded-2xl shadow-xl px-4 py-3 text-sm">
-        <p className="font-bold text-slate-700 mb-2">{label}-р өдөр</p>
-        <p className="text-blue-600 font-semibold">↑ ₮{fmt(get("revenue"))}</p>
-        <p className="text-orange-500">↓ ₮{fmt(get("expenses"))}</p>
-        <p className="text-emerald-600 font-bold">≈ ₮{fmt(get("profit"))}</p>
+      <div className="bg-card border border-border rounded-2xl shadow-xl px-4 py-3 text-sm">
+        <p className="font-bold text-grey mb-2">{label}-р өдөр</p>
+        <p className="text-mint font-semibold">↑ ₮{fmt(get("revenue"))}</p>
+        <p className="text-amber-300">↓ ₮{fmt(get("expenses"))}</p>
+        <p className="text-emerald-400 font-bold">≈ ₮{fmt(get("profit"))}</p>
       </div>
     )
   }
@@ -319,15 +319,15 @@ export default function AdminDashboard() {
       <div className="-m-4 md:-m-8">
 
         {/* ── Hero Header ──────────────────────────────────────── */}
-        <div className="bg-gradient-to-br from-[#1a1f36] via-[#23294a] to-[#1e2d4a] px-6 md:px-10 pt-8 pb-24">
+        <div className="bg-void-2 border-b border-line px-6 md:px-10 pt-8 pb-24">
           <div className="flex items-start justify-between mb-2">
             <div>
               <div className="flex items-center gap-2 mb-1">
-                <Sparkles className="w-4 h-4 text-indigo-400" />
-                <span className="text-indigo-300 text-xs font-semibold tracking-widest uppercase">Admin Panel</span>
+                <Sparkles className="w-4 h-4 text-mint" />
+                <span className="text-mint text-xs font-semibold">NeraV2 · Админ</span>
               </div>
-              <h1 className="text-2xl md:text-3xl font-black text-white tracking-tight">{greeting}</h1>
-              <p className="text-slate-400 text-sm mt-1">
+              <h1 className="font-display text-2xl md:text-4xl font-black text-offwhite tracking-[-0.03em]">{greeting}</h1>
+              <p className="text-muted-foreground text-sm mt-1">
                 {now.toLocaleDateString("mn-MN", { year: "numeric", month: "long", day: "numeric", weekday: "long" })}
               </p>
             </div>
@@ -351,13 +351,13 @@ export default function AdminDashboard() {
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-8">
               {[
                 { label: "Нийт орлого",  value: `₮${fmt(stats.totalRevenue)}`,    color: "text-emerald-400", bg: "bg-emerald-500/10" },
-                { label: "Хэрэглэгч",    value: fmt(stats.totalUsers),             color: "text-blue-400",    bg: "bg-blue-500/10" },
+                { label: "Хэрэглэгч",    value: fmt(stats.totalUsers),             color: "text-mint",    bg: "bg-mint/10" },
                 { label: "Элсэлт",        value: fmt(stats.totalEnrollments),       color: "text-violet-400",  bg: "bg-violet-500/10" },
                 { label: "Хүлээгдэж буй", value: String(stats.pendingPayments),    color: "text-amber-400",   bg: "bg-amber-500/10" },
               ].map(item => (
-                <div key={item.label} className={`${item.bg} border border-white/5 rounded-2xl px-4 py-3 backdrop-blur`}>
-                  <p className={`text-lg font-black ${item.color}`}>{item.value}</p>
-                  <p className="text-slate-400 text-xs mt-0.5">{item.label}</p>
+                <div key={item.label} className={`${item.bg} border border-line rounded-2xl px-4 py-3`}>
+                  <p className={`font-display text-xl font-black tabular ${item.color}`}>{item.value}</p>
+                  <p className="text-muted-foreground text-xs mt-0.5">{item.label}</p>
                 </div>
               ))}
             </div>
@@ -370,7 +370,7 @@ export default function AdminDashboard() {
           {/* KPI cards */}
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
             {loading ? Array.from({ length: 4 }).map((_, i) => (
-              <div key={i} className="bg-white rounded-3xl p-5 h-[140px] border border-slate-100">
+              <div key={i} className="bg-card rounded-3xl p-5 h-[140px] border border-border">
                 <Sk className="w-11 h-11 mb-4" /><Sk className="h-6 w-20 mb-2" /><Sk className="h-3 w-28" />
               </div>
             )) : stats ? (
@@ -396,29 +396,26 @@ export default function AdminDashboard() {
 
           {/* Finance summary */}
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-            <div className="bg-gradient-to-br from-indigo-500 to-violet-600 rounded-3xl p-5 text-white shadow-lg shadow-indigo-200 relative overflow-hidden">
-              <div className="absolute -top-4 -right-4 w-20 h-20 bg-white/10 rounded-full" />
-              <p className="text-indigo-200 text-xs font-semibold uppercase tracking-wide mb-1">{MONTHS_MN[chartMonth - 1]} орлого</p>
-              <p className="text-3xl font-black">₮{fmt(displayRevenue)}</p>
-              {stats && <p className="text-indigo-200 text-xs mt-1">Нийт: ₮{fmt(stats.totalRevenue)}</p>}
+            <div className="bg-card border border-border rounded-3xl p-5 relative overflow-hidden">
+              <p className="text-muted-foreground text-xs font-semibold mb-1">{MONTHS_MN[chartMonth - 1]} орлого</p>
+              <p className="font-display text-3xl font-black text-mint tabular">₮{fmt(displayRevenue)}</p>
+              {stats && <p className="text-muted-foreground text-xs mt-1">Нийт: ₮{fmt(stats.totalRevenue)}</p>}
             </div>
-            <div className="bg-gradient-to-br from-orange-500 to-rose-500 rounded-3xl p-5 text-white shadow-lg shadow-orange-200 relative overflow-hidden">
-              <div className="absolute -top-4 -right-4 w-20 h-20 bg-white/10 rounded-full" />
+            <div className="bg-card border border-border rounded-3xl p-5 relative overflow-hidden">
               <div className="flex items-center justify-between mb-1">
-                <p className="text-orange-100 text-xs font-semibold uppercase tracking-wide">{MONTHS_MN[chartMonth - 1]} зарлага</p>
+                <p className="text-muted-foreground text-xs font-semibold">{MONTHS_MN[chartMonth - 1]} зарлага</p>
                 <button onClick={() => setShowAddExp(true)}
-                  className="w-7 h-7 bg-white/20 hover:bg-white/30 rounded-xl flex items-center justify-center transition-colors">
+                  className="w-7 h-7 bg-void-3 hover:bg-line text-offwhite rounded-xl flex items-center justify-center transition-colors" aria-label="Зарлага нэмэх">
                   <Plus className="w-4 h-4" />
                 </button>
               </div>
-              <p className="text-3xl font-black">₮{fmt(displayExpenses)}</p>
-              <p className="text-orange-100 text-xs mt-1">{expenses.length} бичилт</p>
+              <p className="font-display text-3xl font-black text-rose-400 tabular">₮{fmt(displayExpenses)}</p>
+              <p className="text-muted-foreground text-xs mt-1">{expenses.length} бичилт</p>
             </div>
-            <div className={`rounded-3xl p-5 text-white shadow-lg relative overflow-hidden ${displayProfit >= 0 ? "bg-gradient-to-br from-emerald-500 to-teal-600 shadow-emerald-200" : "bg-gradient-to-br from-rose-500 to-pink-600 shadow-rose-200"}`}>
-              <div className="absolute -top-4 -right-4 w-20 h-20 bg-white/10 rounded-full" />
-              <p className="text-white/70 text-xs font-semibold uppercase tracking-wide mb-1">{MONTHS_MN[chartMonth - 1]} ашиг</p>
-              <p className="text-3xl font-black">₮{fmt(Math.abs(displayProfit))}</p>
-              <p className="text-white/70 text-xs mt-1">{displayProfit >= 0 ? "Ашигтай 📈" : "Алдагдалтай 📉"}</p>
+            <div className="bg-card border border-border rounded-3xl p-5 relative overflow-hidden">
+              <p className="text-muted-foreground text-xs font-semibold mb-1">{MONTHS_MN[chartMonth - 1]} ашиг</p>
+              <p className={`font-display text-3xl font-black tabular ${displayProfit >= 0 ? "text-emerald-400" : "text-rose-400"}`}>₮{fmt(Math.abs(displayProfit))}</p>
+              <p className="text-muted-foreground text-xs mt-1">{displayProfit >= 0 ? "Ашигтай 📈" : "Алдагдалтай 📉"}</p>
             </div>
           </div>
 
@@ -426,44 +423,44 @@ export default function AdminDashboard() {
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
 
             {/* Chart */}
-            <div className="lg:col-span-2 bg-white rounded-3xl shadow-sm border border-slate-100 p-6">
+            <div className="lg:col-span-2 bg-card rounded-3xl  border border-border p-6">
               <div className="flex flex-wrap items-center justify-between gap-3 mb-5">
                 <div>
-                  <h3 className="font-bold text-slate-700">
+                  <h3 className="font-bold text-grey">
                     {chartMode === "monthly" ? "Орлого & элсэлт — Сүүлийн 6 сар" : `${chartYear}/${String(chartMonth).padStart(2, "0")} — Өдрийн задаргаа`}
                   </h3>
-                  <p className="text-xs text-slate-400 mt-0.5">{chartMode === "monthly" ? "Сарын нийт дүн" : "Орлого · Зарлага · Ашиг"}</p>
+                  <p className="text-xs text-muted-foreground mt-0.5">{chartMode === "monthly" ? "Сарын нийт дүн" : "Орлого · Зарлага · Ашиг"}</p>
                 </div>
                 <div className="flex items-center gap-2">
                   {chartMode === "daily" && (
-                    <div className="flex items-center gap-1 bg-slate-100 rounded-xl p-0.5">
-                      <button onClick={prevMonth} className="w-7 h-7 flex items-center justify-center rounded-lg hover:bg-white transition-colors">
-                        <ChevronLeft className="w-4 h-4 text-slate-600" />
+                    <div className="flex items-center gap-1 bg-muted rounded-xl p-0.5">
+                      <button onClick={prevMonth} className="w-7 h-7 flex items-center justify-center rounded-lg hover:bg-card transition-colors">
+                        <ChevronLeft className="w-4 h-4 text-muted-foreground" />
                       </button>
-                      <span className="text-xs font-bold text-slate-700 px-2 min-w-[64px] text-center">
+                      <span className="text-xs font-bold text-grey px-2 min-w-[64px] text-center">
                         {chartYear}/{String(chartMonth).padStart(2, "0")}
                       </span>
                       <button onClick={nextMonth} disabled={!canGoNext}
-                        className="w-7 h-7 flex items-center justify-center rounded-lg hover:bg-white transition-colors disabled:opacity-30">
-                        <ChevronRight className="w-4 h-4 text-slate-600" />
+                        className="w-7 h-7 flex items-center justify-center rounded-lg hover:bg-card transition-colors disabled:opacity-30">
+                        <ChevronRight className="w-4 h-4 text-muted-foreground" />
                       </button>
                     </div>
                   )}
-                  <div className="flex bg-slate-100 rounded-xl p-1 text-xs font-bold">
+                  <div className="flex bg-muted rounded-xl p-1 text-xs font-bold">
                     <button onClick={() => setChartMode("monthly")}
-                      className={`px-3 py-1.5 rounded-lg transition-all ${chartMode === "monthly" ? "bg-white text-slate-800 shadow-sm" : "text-slate-400"}`}>
+                      className={`px-3 py-1.5 rounded-lg transition-all ${chartMode === "monthly" ? "bg-card text-foreground " : "text-muted-foreground"}`}>
                       Сарын
                     </button>
                     <button onClick={() => { setChartMode("daily"); fetchDailyAndExpenses(chartYear, chartMonth) }}
-                      className={`px-3 py-1.5 rounded-lg transition-all ${chartMode === "daily" ? "bg-white text-slate-800 shadow-sm" : "text-slate-400"}`}>
+                      className={`px-3 py-1.5 rounded-lg transition-all ${chartMode === "daily" ? "bg-card text-foreground " : "text-muted-foreground"}`}>
                       Өдрийн
                     </button>
                   </div>
                 </div>
               </div>
 
-              <div className="flex items-center gap-4 text-xs text-slate-400 mb-4">
-                <span className="flex items-center gap-1.5"><span className="w-2.5 h-2.5 rounded-full bg-blue-500 inline-block" />Орлого</span>
+              <div className="flex items-center gap-4 text-xs text-muted-foreground mb-4">
+                <span className="flex items-center gap-1.5"><span className="w-2.5 h-2.5 rounded-full bg-mint inline-block" />Орлого</span>
                 {chartMode === "daily" ? (
                   <>
                     <span className="flex items-center gap-1.5"><span className="w-2.5 h-2.5 rounded-full bg-orange-400 inline-block" />Зарлага</span>
@@ -482,76 +479,76 @@ export default function AdminDashboard() {
                     <AreaChart data={stats.revenueByMonth} margin={{ top: 4, right: 4, left: 0, bottom: 0 }}>
                       <defs>
                         <linearGradient id="gRev" x1="0" y1="0" x2="0" y2="1">
-                          <stop offset="5%" stopColor="#3b82f6" stopOpacity={0.15} /><stop offset="95%" stopColor="#3b82f6" stopOpacity={0} />
+                          <stop offset="5%" stopColor="#00E5A0" stopOpacity={0.15} /><stop offset="95%" stopColor="#00E5A0" stopOpacity={0} />
                         </linearGradient>
                         <linearGradient id="gEnr" x1="0" y1="0" x2="0" y2="1">
-                          <stop offset="5%" stopColor="#a78bfa" stopOpacity={0.15} /><stop offset="95%" stopColor="#a78bfa" stopOpacity={0} />
+                          <stop offset="5%" stopColor="#7B61FF" stopOpacity={0.15} /><stop offset="95%" stopColor="#7B61FF" stopOpacity={0} />
                         </linearGradient>
                       </defs>
-                      <CartesianGrid strokeDasharray="3 3" stroke="#f1f5f9" />
-                      <XAxis dataKey="month" tick={{ fontSize: 11, fill: "#94a3b8" }} axisLine={false} tickLine={false} />
-                      <YAxis yAxisId="rev" tick={{ fontSize: 11, fill: "#94a3b8" }} axisLine={false} tickLine={false}
+                      <CartesianGrid strokeDasharray="3 3" stroke="#181B1F" />
+                      <XAxis dataKey="month" tick={{ fontSize: 11, fill: "#A3A8A6" }} axisLine={false} tickLine={false} />
+                      <YAxis yAxisId="rev" tick={{ fontSize: 11, fill: "#A3A8A6" }} axisLine={false} tickLine={false}
                         tickFormatter={v => v >= 1000 ? `₮${(v/1000).toFixed(0)}к` : `₮${v}`} />
-                      <YAxis yAxisId="enr" orientation="right" tick={{ fontSize: 11, fill: "#94a3b8" }} axisLine={false} tickLine={false} />
+                      <YAxis yAxisId="enr" orientation="right" tick={{ fontSize: 11, fill: "#A3A8A6" }} axisLine={false} tickLine={false} />
                       <Tooltip content={<MonthlyTooltip />} />
-                      <Area yAxisId="rev" type="monotone" dataKey="revenue"     stroke="#3b82f6" strokeWidth={2.5} fill="url(#gRev)" dot={{ r: 4, fill: "#3b82f6", strokeWidth: 0 }} />
-                      <Area yAxisId="enr" type="monotone" dataKey="enrollments" stroke="#a78bfa" strokeWidth={2.5} fill="url(#gEnr)" dot={{ r: 4, fill: "#a78bfa", strokeWidth: 0 }} />
+                      <Area yAxisId="rev" type="monotone" dataKey="revenue"     stroke="#00E5A0" strokeWidth={2.5} fill="url(#gRev)" dot={{ r: 4, fill: "#00E5A0", strokeWidth: 0 }} />
+                      <Area yAxisId="enr" type="monotone" dataKey="enrollments" stroke="#7B61FF" strokeWidth={2.5} fill="url(#gEnr)" dot={{ r: 4, fill: "#7B61FF", strokeWidth: 0 }} />
                     </AreaChart>
                   </ResponsiveContainer>
-                ) : <div className="h-48 flex items-center justify-center text-slate-300 text-sm">Өгөгдөл байхгүй</div>
+                ) : <div className="h-48 flex items-center justify-center text-grey text-sm">Өгөгдөл байхгүй</div>
               ) : (
                 dailyData.length ? (
                   <ResponsiveContainer width="100%" height={200}>
                     <AreaChart data={dailyData} margin={{ top: 4, right: 4, left: 0, bottom: 0 }}>
                       <defs>
-                        <linearGradient id="dR" x1="0" y1="0" x2="0" y2="1"><stop offset="5%" stopColor="#3b82f6" stopOpacity={0.15} /><stop offset="95%" stopColor="#3b82f6" stopOpacity={0} /></linearGradient>
+                        <linearGradient id="dR" x1="0" y1="0" x2="0" y2="1"><stop offset="5%" stopColor="#00E5A0" stopOpacity={0.15} /><stop offset="95%" stopColor="#00E5A0" stopOpacity={0} /></linearGradient>
                         <linearGradient id="dE" x1="0" y1="0" x2="0" y2="1"><stop offset="5%" stopColor="#f97316" stopOpacity={0.15} /><stop offset="95%" stopColor="#f97316" stopOpacity={0} /></linearGradient>
                         <linearGradient id="dP" x1="0" y1="0" x2="0" y2="1"><stop offset="5%" stopColor="#10b981" stopOpacity={0.15} /><stop offset="95%" stopColor="#10b981" stopOpacity={0} /></linearGradient>
                       </defs>
-                      <CartesianGrid strokeDasharray="3 3" stroke="#f1f5f9" />
-                      <XAxis dataKey="day" tick={{ fontSize: 10, fill: "#94a3b8" }} axisLine={false} tickLine={false} interval={Math.floor(dailyData.length / 8)} />
-                      <YAxis tick={{ fontSize: 10, fill: "#94a3b8" }} axisLine={false} tickLine={false} tickFormatter={v => v >= 1000 ? `${(v/1000).toFixed(0)}к` : String(v)} />
+                      <CartesianGrid strokeDasharray="3 3" stroke="#181B1F" />
+                      <XAxis dataKey="day" tick={{ fontSize: 10, fill: "#A3A8A6" }} axisLine={false} tickLine={false} interval={Math.floor(dailyData.length / 8)} />
+                      <YAxis tick={{ fontSize: 10, fill: "#A3A8A6" }} axisLine={false} tickLine={false} tickFormatter={v => v >= 1000 ? `${(v/1000).toFixed(0)}к` : String(v)} />
                       <Tooltip content={<DailyTooltip />} />
-                      <Area type="monotone" dataKey="revenue"  stroke="#3b82f6" strokeWidth={2.5} fill="url(#dR)" dot={false} />
+                      <Area type="monotone" dataKey="revenue"  stroke="#00E5A0" strokeWidth={2.5} fill="url(#dR)" dot={false} />
                       <Area type="monotone" dataKey="expenses" stroke="#f97316" strokeWidth={2.5} fill="url(#dE)" dot={false} />
                       <Area type="monotone" dataKey="profit"   stroke="#10b981" strokeWidth={2.5} fill="url(#dP)" dot={false} />
                     </AreaChart>
                   </ResponsiveContainer>
-                ) : <div className="h-48 flex items-center justify-center text-slate-300 text-sm">Өгөгдөл байхгүй</div>
+                ) : <div className="h-48 flex items-center justify-center text-grey text-sm">Өгөгдөл байхгүй</div>
               )}
             </div>
 
             {/* Activity panel */}
-            <div className="bg-white rounded-3xl shadow-sm border border-slate-100 p-5 flex flex-col">
+            <div className="bg-card rounded-3xl  border border-border p-5 flex flex-col">
               <div className="flex items-center justify-between mb-4">
-                <h3 className="font-bold text-slate-700 flex items-center gap-1.5 text-sm">
-                  <Activity className="w-4 h-4 text-indigo-500" /> Үйл ажиллагаа
+                <h3 className="font-bold text-grey flex items-center gap-1.5 text-sm">
+                  <Activity className="w-4 h-4 text-mint" /> Үйл ажиллагаа
                 </h3>
-                <button onClick={() => nav("/admin/payments")} className="text-xs text-indigo-500 hover:underline flex items-center gap-0.5 font-semibold">
+                <button onClick={() => nav("/admin/payments")} className="text-xs text-mint hover:underline flex items-center gap-0.5 font-semibold">
                   Бүгд <ArrowUpRight className="w-3 h-3" />
                 </button>
               </div>
-              <div className="flex gap-1 bg-slate-100 p-1 rounded-xl mb-4">
+              <div className="flex gap-1 bg-muted p-1 rounded-xl mb-4">
                 {(["user", "payment"] as const).map(t => (
                   <button key={t} onClick={() => setActTab(t)}
-                    className={`flex-1 text-xs font-bold py-1.5 rounded-lg transition-all ${actTab === t ? "bg-white text-slate-800 shadow-sm" : "text-slate-400"}`}>
+                    className={`flex-1 text-xs font-bold py-1.5 rounded-lg transition-all ${actTab === t ? "bg-card text-foreground " : "text-muted-foreground"}`}>
                     {t === "user" ? "👤 Хэрэглэгч" : "💳 Төлбөр"}
                   </button>
                 ))}
               </div>
               <div className="flex-1 overflow-y-auto" style={{ maxHeight: 240 }}>
                 {activities.filter(a => a.type === actTab).length === 0
-                  ? <div className="flex flex-col items-center justify-center h-24 text-slate-200"><Activity className="w-6 h-6 mb-1" /><p className="text-xs">Байхгүй байна</p></div>
+                  ? <div className="flex flex-col items-center justify-center h-24 text-grey"><Activity className="w-6 h-6 mb-1" /><p className="text-xs">Байхгүй байна</p></div>
                   : activities.filter(a => a.type === actTab).map((item, i) => <ActivityRow key={item.id || i} item={item} />)
                 }
               </div>
-              <div className="mt-4 pt-4 border-t border-slate-50 grid grid-cols-2 gap-2">
+              <div className="mt-4 pt-4 border-t border-border grid grid-cols-2 gap-2">
                 <button onClick={() => nav("/admin/users")}
-                  className="text-xs font-bold text-blue-600 bg-blue-50 hover:bg-blue-100 rounded-xl py-2.5 flex items-center justify-center gap-1.5 transition-colors">
+                  className="text-xs font-bold text-mint bg-mint/10 hover:bg-mint/15 rounded-xl py-2.5 flex items-center justify-center gap-1.5 transition-colors">
                   <Users className="w-3.5 h-3.5" /> Хэрэглэгчид
                 </button>
                 <button onClick={() => nav("/admin/payments")}
-                  className="text-xs font-bold text-emerald-600 bg-emerald-50 hover:bg-emerald-100 rounded-xl py-2.5 flex items-center justify-center gap-1.5 transition-colors">
+                  className="text-xs font-bold text-emerald-400 bg-emerald-500/10 hover:bg-emerald-500/15 rounded-xl py-2.5 flex items-center justify-center gap-1.5 transition-colors">
                   <CreditCard className="w-3.5 h-3.5" /> Төлбөрүүд
                 </button>
               </div>
@@ -559,19 +556,19 @@ export default function AdminDashboard() {
           </div>
 
           {/* Expenses */}
-          <div className="bg-white rounded-3xl shadow-sm border border-slate-100 p-6">
+          <div className="bg-card rounded-3xl  border border-border p-6">
             <div className="flex items-center justify-between mb-5">
-              <h3 className="font-bold text-slate-700 flex items-center gap-2">
-                <Receipt className="w-5 h-5 text-orange-500" />
+              <h3 className="font-bold text-grey flex items-center gap-2">
+                <Receipt className="w-5 h-5 text-amber-300" />
                 {MONTHS_MN[chartMonth - 1]} зарлагууд
                 {expenses.length > 0 && (
-                  <span className="bg-orange-100 text-orange-600 text-xs font-bold px-2 py-0.5 rounded-full">{expenses.length}</span>
+                  <span className="bg-amber-400/15 text-amber-300 text-xs font-bold px-2 py-0.5 rounded-full">{expenses.length}</span>
                 )}
               </h3>
               <div className="flex items-center gap-3">
-                <span className="text-sm text-slate-400">Нийт: <span className="font-black text-orange-500">₮{fmt(displayExpenses)}</span></span>
+                <span className="text-sm text-muted-foreground">Нийт: <span className="font-black text-amber-300">₮{fmt(displayExpenses)}</span></span>
                 <button onClick={() => setShowAddExp(true)}
-                  className="flex items-center gap-1.5 bg-orange-500 hover:bg-orange-600 text-white text-xs font-bold px-4 py-2 rounded-xl transition-colors">
+                  className="flex items-center gap-1.5 bg-mint hover:bg-mint text-void text-xs font-bold px-4 py-2 rounded-xl transition-colors">
                   <Plus className="w-3.5 h-3.5" /> Нэмэх
                 </button>
               </div>
@@ -579,16 +576,16 @@ export default function AdminDashboard() {
             {expLoading ? (
               <div className="space-y-2">{Array.from({ length: 3 }).map((_, i) => <Sk key={i} className="h-12 w-full" />)}</div>
             ) : expenses.length === 0 ? (
-              <div className="flex flex-col items-center justify-center py-10 text-slate-300">
+              <div className="flex flex-col items-center justify-center py-10 text-grey">
                 <Receipt className="w-8 h-8 mb-2" />
                 <p className="text-sm">Энэ сард зарлага байхгүй байна</p>
-                <button onClick={() => setShowAddExp(true)} className="mt-3 text-xs text-orange-500 hover:underline font-bold">+ Нэмэх</button>
+                <button onClick={() => setShowAddExp(true)} className="mt-3 text-xs text-amber-300 hover:underline font-bold">+ Нэмэх</button>
               </div>
             ) : (
               <div className="overflow-x-auto">
                 <table className="w-full text-sm">
                   <thead>
-                    <tr className="text-xs text-slate-400 border-b border-slate-50">
+                    <tr className="text-xs text-muted-foreground border-b border-border">
                       <th className="text-left pb-3 font-semibold">Огноо</th>
                       <th className="text-left pb-3 font-semibold">Тайлбар</th>
                       <th className="text-left pb-3 font-semibold">Ангилал</th>
@@ -598,18 +595,18 @@ export default function AdminDashboard() {
                   </thead>
                   <tbody className="divide-y divide-slate-50">
                     {expenses.map(exp => (
-                      <tr key={exp._id} className="group hover:bg-slate-50/50 transition-colors">
-                        <td className="py-3 text-slate-400 text-xs whitespace-nowrap">
+                      <tr key={exp._id} className="group hover:bg-void-3 transition-colors">
+                        <td className="py-3 text-muted-foreground text-xs whitespace-nowrap">
                           {new Date(exp.date).toLocaleDateString("mn-MN", { month: "2-digit", day: "2-digit" })}
                         </td>
-                        <td className="py-3 text-slate-700 font-semibold max-w-[200px] truncate pr-2">{exp.description}</td>
+                        <td className="py-3 text-grey font-semibold max-w-[200px] truncate pr-2">{exp.description}</td>
                         <td className="py-3">
-                          <span className="bg-orange-50 text-orange-500 text-xs font-bold px-2.5 py-1 rounded-xl">{exp.category}</span>
+                          <span className="bg-amber-400/10 text-amber-300 text-xs font-bold px-2.5 py-1 rounded-xl">{exp.category}</span>
                         </td>
-                        <td className="py-3 text-right font-black text-slate-800 whitespace-nowrap">₮{fmt(exp.amount)}</td>
+                        <td className="py-3 text-right font-black text-foreground whitespace-nowrap">₮{fmt(exp.amount)}</td>
                         <td className="py-3 text-right">
                           <button onClick={() => handleDeleteExpense(exp._id)} disabled={deletingId === exp._id}
-                            className="opacity-0 group-hover:opacity-100 w-7 h-7 flex items-center justify-center rounded-xl hover:bg-rose-50 text-rose-400 transition-all disabled:opacity-40 ml-auto">
+                            className="opacity-0 group-hover:opacity-100 w-7 h-7 flex items-center justify-center rounded-xl hover:bg-rose-500/10 text-rose-400 transition-all disabled:opacity-40 ml-auto">
                             <Trash2 className="w-3.5 h-3.5" />
                           </button>
                         </td>
@@ -625,12 +622,12 @@ export default function AdminDashboard() {
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
 
             {/* Top courses */}
-            <div className="bg-white rounded-3xl shadow-sm border border-slate-100 p-6">
+            <div className="bg-card rounded-3xl  border border-border p-6">
               <div className="flex items-center justify-between mb-5">
-                <h3 className="font-bold text-slate-700 flex items-center gap-2 text-sm">
+                <h3 className="font-bold text-grey flex items-center gap-2 text-sm">
                   <Star className="w-4 h-4 text-amber-400" /> Шилдэг курсууд
                 </h3>
-                <button onClick={() => nav("/admin/courses")} className="text-xs text-indigo-500 hover:underline flex items-center gap-0.5 font-semibold">
+                <button onClick={() => nav("/admin/courses")} className="text-xs text-mint hover:underline flex items-center gap-0.5 font-semibold">
                   Бүгд <ArrowUpRight className="w-3 h-3" />
                 </button>
               </div>
@@ -640,26 +637,26 @@ export default function AdminDashboard() {
                 <div className="space-y-1.5">
                   {stats.topCourses.map((course, i) => (
                     <div key={course._id} onClick={() => nav("/admin/courses")}
-                      className="flex items-center gap-3 p-3 rounded-2xl hover:bg-slate-50 transition-colors cursor-pointer">
-                      <div className={`w-8 h-8 rounded-xl flex items-center justify-center text-xs font-black text-white shrink-0 ${
-                        i === 0 ? "bg-amber-400" : i === 1 ? "bg-slate-300" : i === 2 ? "bg-orange-300" : "bg-slate-100 text-slate-400"
+                      className="flex items-center gap-3 p-3 rounded-2xl hover:bg-muted/50 transition-colors cursor-pointer">
+                      <div className={`w-8 h-8 rounded-xl flex items-center justify-center text-xs font-black shrink-0 ${
+                        i === 0 ? "bg-mint text-void" : "bg-muted text-muted-foreground"
                       }`}>{i + 1}</div>
                       <div className="flex-1 min-w-0">
-                        <p className="text-sm font-bold text-slate-700 truncate">{course.title}</p>
-                        <p className="text-xs text-slate-400">{course.enrolledCount} сурагч · ₮{fmt(course.price)}</p>
+                        <p className="text-sm font-bold text-grey truncate">{course.title}</p>
+                        <p className="text-xs text-muted-foreground">{course.enrolledCount} сурагч · ₮{fmt(course.price)}</p>
                       </div>
-                      <span className="text-xs font-black text-slate-400">{course.enrolledCount}</span>
+                      <span className="text-xs font-black text-muted-foreground">{course.enrolledCount}</span>
                     </div>
                   ))}
                 </div>
               ) : (
-                <div className="h-32 flex items-center justify-center text-slate-200 text-sm">Курс байхгүй</div>
+                <div className="h-32 flex items-center justify-center text-muted-foreground text-sm">Курс байхгүй</div>
               )}
             </div>
 
             {/* Quick nav */}
             <div className="lg:col-span-2">
-              <h3 className="font-bold text-slate-700 flex items-center gap-2 text-sm mb-4">
+              <h3 className="font-bold text-grey flex items-center gap-2 text-sm mb-4">
                 <Zap className="w-4 h-4 text-amber-400" /> Хурдан хандалт
               </h3>
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
@@ -667,11 +664,11 @@ export default function AdminDashboard() {
                   const Icon = link.icon
                   return (
                     <button key={link.href} onClick={() => nav(link.href)}
-                      className="group flex flex-col items-center gap-2.5 bg-white border border-slate-100 rounded-3xl p-4 shadow-sm hover:shadow-md hover:border-slate-200 transition-all text-center">
-                      <div className={`w-11 h-11 rounded-2xl bg-gradient-to-br ${link.color} flex items-center justify-center shadow-sm group-hover:scale-110 transition-transform`}>
-                        <Icon className="w-5 h-5 text-white" />
+                      className="group flex flex-col items-center gap-2.5 bg-card border border-border rounded-3xl p-4 hover:border-line-strong transition-colors text-center">
+                      <div className="w-11 h-11 rounded-2xl bg-void-3 flex items-center justify-center group-hover:bg-mint/15 transition-colors">
+                        <Icon className="w-5 h-5 text-mint" />
                       </div>
-                      <p className="text-xs font-bold text-slate-700">{link.title}</p>
+                      <p className="text-xs font-bold text-grey">{link.title}</p>
                     </button>
                   )
                 })}
@@ -690,13 +687,13 @@ export default function AdminDashboard() {
               ].map(item => {
                 const Icon = item.icon
                 return (
-                  <div key={item.label} className="flex items-center gap-3 bg-white rounded-2xl border border-slate-100 px-4 py-3.5 shadow-sm">
-                    <div className={`w-9 h-9 rounded-xl bg-gradient-to-br ${item.g} flex items-center justify-center shrink-0`}>
-                      <Icon className="w-4 h-4 text-white" />
+                  <div key={item.label} className="flex items-center gap-3 bg-card rounded-2xl border border-border px-4 py-3.5 ">
+                    <div className="w-9 h-9 rounded-xl bg-void-3 flex items-center justify-center shrink-0">
+                      <Icon className="w-4 h-4 text-mint" />
                     </div>
                     <div>
-                      <p className="text-base font-black text-slate-800">{item.value}</p>
-                      <p className="text-xs text-slate-400">{item.label}</p>
+                      <p className="text-base font-black text-foreground">{item.value}</p>
+                      <p className="text-xs text-muted-foreground">{item.label}</p>
                     </div>
                   </div>
                 )

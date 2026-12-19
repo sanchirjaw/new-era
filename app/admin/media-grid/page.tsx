@@ -502,7 +502,7 @@ export default function AdminMediaGrid() {
   if (loading) {
     return (
       <div className="flex items-center justify-center h-64">
-        <div className="animate-spin rounded-full h-32 w-32 border-b-2 border-blue-600"></div>
+        <div className="animate-spin rounded-full h-32 w-32 border-b-2 border-mint"></div>
       </div>
     )
   }
@@ -511,8 +511,8 @@ export default function AdminMediaGrid() {
     <div className="space-y-6">
       {/* Header */}
       <div>
-        <h1 className="text-3xl font-bold text-gray-900">Media Grid Management</h1>
-        <p className="text-gray-600">Upload media and create responsive grid layouts</p>
+        <h1 className="text-3xl font-bold text-foreground">Media Grid Management</h1>
+        <p className="text-muted-foreground">Upload media and create responsive grid layouts</p>
       </div>
 
       {/* Grid Editor Section */}
@@ -529,7 +529,7 @@ export default function AdminMediaGrid() {
                     Upload
                   </Button>
                 </div>
-                <p className="text-sm text-gray-500">{mediaItems.length} items</p>
+                <p className="text-sm text-muted-foreground">{mediaItems.length} items</p>
               </CardHeader>
               <CardContent>
                 <div className="space-y-3">
@@ -537,13 +537,13 @@ export default function AdminMediaGrid() {
                     <div
                       key={item._id || `media-${index}`}
                       className={`p-3 border rounded-lg cursor-grab active:cursor-grabbing transition-colors ${selectedMedia?._id === item._id
-                        ? 'border-blue-500 bg-blue-50'
-                        : 'border-gray-200 hover:border-gray-300 hover:bg-gray-50'
+                        ? 'border-mint bg-mint/10'
+                        : 'border-border hover:border-line-strong hover:bg-muted/50'
                         }`}
                       onClick={() => setSelectedMedia(item)}
                     >
                       <div className="flex items-center gap-3">
-                        <div className="w-12 h-12 bg-gray-100 rounded flex items-center justify-center overflow-hidden">
+                        <div className="w-12 h-12 bg-muted rounded flex items-center justify-center overflow-hidden">
                           {item.cloudinarySecureUrl ? (
                             <img
                               src={item.cloudinarySecureUrl}
@@ -551,13 +551,13 @@ export default function AdminMediaGrid() {
                               className="w-full h-full object-cover"
                             />
                           ) : (
-                            <ImageIcon className="h-6 w-6 text-gray-500" />
+                            <ImageIcon className="h-6 w-6 text-muted-foreground" />
                           )}
                         </div>
                         <div className="flex-1 min-w-0">
                           <h4 className="font-medium text-sm truncate">{item.name}</h4>
-                          <p className="text-xs text-gray-500">{item.type.split('/')[1]} • {formatFileSize(item.size)}</p>
-                          <p className="text-xs text-gray-500">
+                          <p className="text-xs text-muted-foreground">{item.type.split('/')[1]} • {formatFileSize(item.size)}</p>
+                          <p className="text-xs text-muted-foreground">
                             {item.createdAt ? formatDate(item.createdAt) : 'Recently'}
                           </p>
                         </div>
@@ -579,8 +579,8 @@ export default function AdminMediaGrid() {
                   ))}
 
                   {mediaItems.length === 0 && (
-                    <div className="text-center py-8 text-gray-500">
-                      <ImageIcon className="h-12 w-12 mx-auto mb-2 text-gray-300" />
+                    <div className="text-center py-8 text-muted-foreground">
+                      <ImageIcon className="h-12 w-12 mx-auto mb-2 text-grey" />
                       <p>No media items yet</p>
                       <p className="text-sm">Upload your first image to get started</p>
                     </div>
@@ -603,7 +603,7 @@ export default function AdminMediaGrid() {
                     </Button>
                   </div>
                 </div>
-                <div className="flex items-center justify-between text-sm text-gray-500">
+                <div className="flex items-center justify-between text-sm text-muted-foreground">
                   <p>
                     💡 <strong>Tip:</strong> Click on a media item to select it, then click anywhere on the canvas to place it. Drag images to move them, resize handles to change size.
                   </p>
@@ -616,11 +616,11 @@ export default function AdminMediaGrid() {
               </CardHeader>
               <CardContent>
                 {selectedMedia && (
-                  <div className="mb-4 p-3 bg-blue-50 border border-blue-200 rounded-lg">
+                  <div className="mb-4 p-3 bg-mint/10 border border-mint/30 rounded-lg">
                     <div className="flex items-center justify-between">
                       <div className="flex items-center gap-2">
-                        <ImageIcon className="h-4 w-4 text-blue-600" />
-                        <span className="text-sm font-medium text-blue-900">
+                        <ImageIcon className="h-4 w-4 text-mint" />
+                        <span className="text-sm font-medium text-mint">
                           Selected: {selectedMedia.name}
                         </span>
                       </div>
@@ -632,7 +632,7 @@ export default function AdminMediaGrid() {
                         <X className="h-4 w-4" />
                       </Button>
                     </div>
-                    <p className="text-xs text-blue-700 mt-1">
+                    <p className="text-xs text-mint mt-1">
                       Click on a grid cell to place this media item
                     </p>
                   </div>
@@ -641,7 +641,7 @@ export default function AdminMediaGrid() {
                 {/* Canvas Area */}
                 <div
                   data-canvas
-                  className="relative border-2 border-dashed border-gray-300 rounded-lg bg-gray-50 overflow-hidden"
+                  className="relative border-2 border-dashed border-line-strong rounded-lg bg-muted/50 overflow-hidden"
                   style={{
                     width: `${canvasLayout.canvasWidth}px`,
                     height: `${canvasLayout.canvasHeight}px`,
@@ -683,8 +683,8 @@ export default function AdminMediaGrid() {
                   <div className="absolute inset-0 opacity-20">
                     <div className="w-full h-full" style={{
                       backgroundImage: `
-                        linear-gradient(to right, #e5e7eb 1px, transparent 1px),
-                        linear-gradient(to bottom, #e5e7eb 1px, transparent 1px)
+                        linear-gradient(to right, #24282D 1px, transparent 1px),
+                        linear-gradient(to bottom, #24282D 1px, transparent 1px)
                       `,
                       backgroundSize: '20px 20px'
                     }} />
@@ -731,12 +731,12 @@ export default function AdminMediaGrid() {
 
                       {/* Selection Border */}
                       {selectedImage?.id === image.id && (
-                        <div className="absolute inset-0 border-2 border-blue-500 rounded pointer-events-none" />
+                        <div className="absolute inset-0 border-2 border-mint rounded pointer-events-none" />
                       )}
 
                       {/* Moving Overlay */}
                       {isMovingImage && selectedImage?.id === image.id && (
-                        <div className="absolute inset-0 bg-blue-500 bg-opacity-20 rounded pointer-events-none" />
+                        <div className="absolute inset-0 bg-mint bg-opacity-20 rounded pointer-events-none" />
                       )}
 
                       {/* Resize Handles */}
@@ -744,7 +744,7 @@ export default function AdminMediaGrid() {
                         <>
                           {/* Top-left resize handle */}
                           <div
-                            className="absolute -top-1 -left-1 w-3 h-3 bg-blue-500 rounded-full cursor-nw-resize z-10"
+                            className="absolute -top-1 -left-1 w-3 h-3 bg-mint rounded-full cursor-nw-resize z-10"
                             onMouseDown={(e) => {
                               e.stopPropagation()
                               const startX = e.clientX
@@ -784,7 +784,7 @@ export default function AdminMediaGrid() {
                           />
                           {/* Top-right resize handle */}
                           <div
-                            className="absolute -top-1 -right-1 w-3 h-3 bg-blue-500 rounded-full cursor-ne-resize z-10"
+                            className="absolute -top-1 -right-1 w-3 h-3 bg-mint rounded-full cursor-ne-resize z-10"
                             onMouseDown={(e) => {
                               e.stopPropagation()
                               const startX = e.clientX
@@ -822,7 +822,7 @@ export default function AdminMediaGrid() {
                           />
                           {/* Bottom-left resize handle */}
                           <div
-                            className="absolute -bottom-1 -left-1 w-3 h-3 bg-blue-500 rounded-full cursor-sw-resize z-10"
+                            className="absolute -bottom-1 -left-1 w-3 h-3 bg-mint rounded-full cursor-sw-resize z-10"
                             onMouseDown={(e) => {
                               e.stopPropagation()
                               const startX = e.clientX
@@ -860,7 +860,7 @@ export default function AdminMediaGrid() {
                           />
                           {/* Bottom-right resize handle */}
                           <div
-                            className="absolute -bottom-1 -right-1 w-3 h-3 bg-blue-500 rounded-full cursor-se-resize z-10"
+                            className="absolute -bottom-1 -right-1 w-3 h-3 bg-mint rounded-full cursor-se-resize z-10"
                             onMouseDown={(e) => {
                               e.stopPropagation()
                               const startX = e.clientX
@@ -903,7 +903,7 @@ export default function AdminMediaGrid() {
                           <Button
                             variant="ghost"
                             size="sm"
-                            className="h-6 w-6 p-0 bg-white/90 hover:bg-white text-gray-700"
+                            className="h-6 w-6 p-0 bg-white/90 hover:bg-card text-grey"
                             onClick={(e) => {
                               e.stopPropagation()
                               handleEditImage(image)
@@ -937,7 +937,7 @@ export default function AdminMediaGrid() {
                   {/* Canvas Click Instructions */}
                   {selectedMedia && !isMovingImage && (
                     <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
-                      <div className="bg-blue-500 text-white px-4 py-2 rounded-lg shadow-lg">
+                      <div className="bg-mint text-void px-4 py-2 rounded-lg shadow-lg">
                         <p className="text-sm font-medium">
                           Click anywhere to place "{selectedMedia.name}"
                         </p>
@@ -1001,7 +1001,7 @@ export default function AdminMediaGrid() {
                   <div className="flex items-center justify-between">
                     <div>
                       <Label htmlFor="published">Published</Label>
-                      <p className="text-sm text-gray-500">Make canvas visible to users</p>
+                      <p className="text-sm text-muted-foreground">Make canvas visible to users</p>
                     </div>
                     <Switch
                       id="published"
@@ -1012,7 +1012,7 @@ export default function AdminMediaGrid() {
                   <div className="flex items-center justify-between">
                     <div>
                       <Label htmlFor="live">Live</Label>
-                      <p className="text-sm text-gray-500">Enable live updates</p>
+                      <p className="text-sm text-muted-foreground">Enable live updates</p>
                     </div>
                     <Switch
                       id="live"
@@ -1020,10 +1020,10 @@ export default function AdminMediaGrid() {
                       onCheckedChange={(checked) => setCanvasLayout(prev => ({ ...prev, isLive: checked }))}
                     />
                   </div>
-                  <div className="text-sm text-gray-500">
+                  <div className="text-sm text-muted-foreground">
                     {mediaItems.length} items • Last saved: {formatDate(canvasLayout.lastSaved)}
                   </div>
-                  <p className="text-xs text-gray-400">
+                  <p className="text-xs text-muted-foreground">
                     Tip: Click a media item to select it, then click anywhere on the canvas to place it. Drag images to move them.
                   </p>
                 </div>
@@ -1049,7 +1049,7 @@ export default function AdminMediaGrid() {
                 onChange={handleFileSelect}
                 ref={fileInputRef}
               />
-              <p className="text-xs text-gray-500 mt-1">
+              <p className="text-xs text-muted-foreground mt-1">
                 Supported formats: JPEG, PNG, GIF, WebP (max 10MB)
               </p>
             </div>
@@ -1105,13 +1105,13 @@ export default function AdminMediaGrid() {
                       className="w-full h-full object-cover"
                     />
                   ) : (
-                    <div className="w-full h-full bg-gray-100 flex items-center justify-center">
-                      <ImageIcon className="h-8 w-8 text-gray-400" />
+                    <div className="w-full h-full bg-muted flex items-center justify-center">
+                      <ImageIcon className="h-8 w-8 text-muted-foreground" />
                     </div>
                   )}
                 </div>
                 <p className="text-sm font-medium">{selectedImage.media.name}</p>
-                <p className="text-xs text-gray-500">Position: ({Math.round(selectedImage.x)}, {Math.round(selectedImage.y)})</p>
+                <p className="text-xs text-muted-foreground">Position: ({Math.round(selectedImage.x)}, {Math.round(selectedImage.y)})</p>
               </div>
 
               {/* Image Properties */}
@@ -1131,11 +1131,11 @@ export default function AdminMediaGrid() {
                         handleImageResize(selectedImage, newWidth, selectedImage.height)
                       }}
                     />
-                    <span className="text-xs text-gray-500">
+                    <span className="text-xs text-muted-foreground">
                       Current: {Math.round(selectedImage.width)}px
                     </span>
                   </div>
-                  <p className="text-xs text-gray-500 mt-1">
+                  <p className="text-xs text-muted-foreground mt-1">
                     Image width in pixels
                   </p>
                 </div>
@@ -1155,11 +1155,11 @@ export default function AdminMediaGrid() {
                         handleImageResize(selectedImage, selectedImage.width, newHeight)
                       }}
                     />
-                    <span className="text-xs text-gray-500">
+                    <span className="text-xs text-muted-foreground">
                       Current: {Math.round(selectedImage.height)}px
                     </span>
                   </div>
-                  <p className="text-xs text-gray-500 mt-1">
+                  <p className="text-xs text-muted-foreground mt-1">
                     Image height in pixels
                   </p>
                 </div>

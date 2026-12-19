@@ -18,7 +18,7 @@ export function AdminShell({ children }: AdminShellProps) {
   }
 
   return (
-    <div className="flex h-screen bg-gray-50 overflow-hidden">
+    <div className="flex h-screen overflow-hidden bg-void text-offwhite">
 
       {/* Desktop sidebar */}
       <div className="hidden md:flex">
@@ -28,7 +28,7 @@ export function AdminShell({ children }: AdminShellProps) {
       {/* Mobile overlay */}
       {sidebarOpen && (
         <div className="md:hidden fixed inset-0 z-50 flex">
-          <div className="absolute inset-0 bg-black/50" onClick={() => setSidebarOpen(false)} />
+          <div className="absolute inset-0 bg-void/80 backdrop-blur-sm" onClick={() => setSidebarOpen(false)} />
           <div className="relative z-10 flex">
             <AdminSidebar onNavigate={() => setSidebarOpen(false)} />
           </div>
@@ -38,16 +38,17 @@ export function AdminShell({ children }: AdminShellProps) {
       {/* Main content */}
       <main className="flex-1 overflow-y-auto">
         {/* Mobile top bar */}
-        <div className="md:hidden flex items-center gap-3 px-4 py-3 bg-white border-b border-gray-200 sticky top-0 z-10">
+        <div className="sticky top-0 z-10 flex items-center gap-3 border-b border-line bg-void/90 px-4 py-3 backdrop-blur md:hidden">
           <button
             onClick={() => setSidebarOpen(true)}
-            className="p-1.5 rounded-lg text-gray-600 hover:bg-gray-100 transition-colors"
+            aria-label="Цэс нээх"
+            className="rounded-lg p-1.5 text-grey transition-colors hover:bg-void-3"
           >
-            <Menu className="w-5 h-5" />
+            <Menu className="h-5 w-5" />
           </button>
-          <span className="font-semibold text-gray-800 text-sm">Admin панел</span>
+          <span className="font-display text-sm font-bold text-offwhite">Админ</span>
         </div>
-        <div className="p-4 md:p-8">{children}</div>
+        <div className="nera-admin mx-auto max-w-[1400px] p-4 md:p-8">{children}</div>
       </main>
     </div>
   )

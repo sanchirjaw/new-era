@@ -149,7 +149,7 @@ export default function AdminFeatures() {
   if (loading) {
     return (
       <div className="flex items-center justify-center h-64">
-        <div className="animate-spin rounded-full h-32 w-32 border-b-2 border-blue-600"></div>
+        <div className="animate-spin rounded-full h-32 w-32 border-b-2 border-mint"></div>
       </div>
     )
   }
@@ -158,8 +158,8 @@ export default function AdminFeatures() {
     <div className="space-y-6">
       {/* Header */}
       <div>
-        <h1 className="text-3xl font-bold text-gray-900">Онцлог шинж чанар засвар</h1>
-        <p className="text-gray-600">Платформын онцлог шинж чанаруудыг засварлах</p>
+        <h1 className="text-3xl font-bold text-foreground">Онцлог шинж чанар засвар</h1>
+        <p className="text-muted-foreground">Платформын онцлог шинж чанаруудыг засварлах</p>
       </div>
 
       {/* Features Editor */}
@@ -168,7 +168,7 @@ export default function AdminFeatures() {
         <Card>
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
-              <BookOpen className="h-5 w-5 text-blue-600" />
+              <BookOpen className="h-5 w-5 text-mint" />
               Онлайн сургалт
             </CardTitle>
           </CardHeader>
@@ -208,7 +208,7 @@ export default function AdminFeatures() {
         <Card>
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
-              <MessageCircle className="h-5 w-5 text-green-600" />
+              <MessageCircle className="h-5 w-5 text-emerald-400" />
               Харилцах
             </CardTitle>
           </CardHeader>
@@ -248,7 +248,7 @@ export default function AdminFeatures() {
         <Card>
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
-              <Users className="h-5 w-5 text-purple-600" />
+              <Users className="h-5 w-5 text-violet" />
               Хувь хүн
             </CardTitle>
           </CardHeader>
@@ -287,7 +287,7 @@ export default function AdminFeatures() {
 
       {/* Save Button */}
       <div className="flex justify-end">
-        <Button onClick={handleSave} disabled={saving} className="bg-blue-600 hover:bg-blue-700">
+        <Button onClick={handleSave} disabled={saving} className="bg-mint hover:bg-mint">
           <Save className="h-4 w-4 mr-2" />
           {saving ? "Хадгалж байна..." : "Хадгалах"}
         </Button>
@@ -303,38 +303,38 @@ export default function AdminFeatures() {
         </CardHeader>
         <CardContent>
           <div className="grid md:grid-cols-3 gap-8 max-w-6xl mx-auto">
-            <Card className="text-center p-8 border border-gray-100 shadow-lg rounded-2xl bg-white">
+            <Card className="text-center p-8 border border-border shadow-lg rounded-2xl bg-card">
               <CardContent className="space-y-6 p-0">
-                <div className="w-20 h-20 bg-blue-100 rounded-2xl flex items-center justify-center mx-auto">
+                <div className="w-20 h-20 bg-mint/15 rounded-2xl flex items-center justify-center mx-auto">
                   <span className="text-3xl">{features.feature1.icon}</span>
                 </div>
                 <div>
-                  <h3 className="text-xl font-semibold text-gray-900 mb-3">{features.feature1.title}</h3>
-                  <p className="text-gray-600 leading-relaxed">{features.feature1.description}</p>
+                  <h3 className="text-xl font-semibold text-foreground mb-3">{features.feature1.title}</h3>
+                  <p className="text-muted-foreground leading-relaxed">{features.feature1.description}</p>
                 </div>
               </CardContent>
             </Card>
 
-            <Card className="text-center p-8 border border-gray-100 shadow-lg rounded-2xl bg-white">
+            <Card className="text-center p-8 border border-border shadow-lg rounded-2xl bg-card">
               <CardContent className="space-y-6 p-0">
-                <div className="w-20 h-20 bg-green-100 rounded-2xl flex items-center justify-center mx-auto">
+                <div className="w-20 h-20 bg-emerald-500/15 rounded-2xl flex items-center justify-center mx-auto">
                   <span className="text-3xl">{features.feature2.icon}</span>
                 </div>
                 <div>
-                  <h3 className="text-xl font-semibold text-gray-900 mb-3">{features.feature2.title}</h3>
-                  <p className="text-gray-600 leading-relaxed">{features.feature2.description}</p>
+                  <h3 className="text-xl font-semibold text-foreground mb-3">{features.feature2.title}</h3>
+                  <p className="text-muted-foreground leading-relaxed">{features.feature2.description}</p>
                 </div>
               </CardContent>
             </Card>
 
-            <Card className="text-center p-8 border border-gray-100 shadow-lg rounded-2xl bg-white">
+            <Card className="text-center p-8 border border-border shadow-lg rounded-2xl bg-card">
               <CardContent className="space-y-6 p-0">
-                <div className="w-20 h-20 bg-purple-100 rounded-2xl flex items-center justify-center mx-auto">
+                <div className="w-20 h-20 bg-violet/15 rounded-2xl flex items-center justify-center mx-auto">
                   <span className="text-3xl">{features.feature3.icon}</span>
                 </div>
                 <div>
-                  <h3 className="text-xl font-semibold text-gray-900 mb-3">{features.feature3.title}</h3>
-                  <p className="text-gray-600 leading-relaxed">{features.feature3.description}</p>
+                  <h3 className="text-xl font-semibold text-foreground mb-3">{features.feature3.title}</h3>
+                  <p className="text-muted-foreground leading-relaxed">{features.feature3.description}</p>
                 </div>
               </CardContent>
             </Card>

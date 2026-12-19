@@ -156,8 +156,8 @@ export function PaymentModal({ course, onClose }: PaymentModalProps) {
         <Card className="w-full max-w-sm">
           <CardContent className="pt-8 pb-6 text-center space-y-3">
             <CheckCircle className="w-14 h-14 text-green-500 mx-auto" />
-            <p className="text-lg font-bold text-green-700">Төлбөр амжилттай!</p>
-            <p className="text-sm text-gray-500">Хичээлд бүртгэж байна...</p>
+            <p className="text-lg font-bold text-emerald-400">Төлбөр амжилттай!</p>
+            <p className="text-sm text-muted-foreground">Хичээлд бүртгэж байна...</p>
           </CardContent>
         </Card>
       </div>
@@ -182,16 +182,16 @@ export function PaymentModal({ course, onClose }: PaymentModalProps) {
           </div>
 
           {/* Method tabs */}
-          <div className="grid grid-cols-2 gap-2 bg-gray-100 p-1 rounded-xl">
+          <div className="grid grid-cols-2 gap-2 bg-muted p-1 rounded-xl">
             <button
               onClick={() => setMethod("qpay")}
-              className={`py-2 rounded-lg text-sm font-semibold transition-all ${method === "qpay" ? "bg-white shadow text-gray-900" : "text-gray-500 hover:text-gray-700"}`}
+              className={`py-2 rounded-lg text-sm font-semibold transition-all ${method === "qpay" ? "bg-card shadow text-foreground" : "text-muted-foreground hover:text-grey"}`}
             >
               📱 QPay
             </button>
             <button
               onClick={() => setMethod("bank")}
-              className={`py-2 rounded-lg text-sm font-semibold transition-all ${method === "bank" ? "bg-white shadow text-gray-900" : "text-gray-500 hover:text-gray-700"}`}
+              className={`py-2 rounded-lg text-sm font-semibold transition-all ${method === "bank" ? "bg-card shadow text-foreground" : "text-muted-foreground hover:text-grey"}`}
             >
               🏦 Банк шилжүүлэг
             </button>
@@ -203,12 +203,12 @@ export function PaymentModal({ course, onClose }: PaymentModalProps) {
               {qpayLoading ? (
                 <div className="text-center py-10 space-y-3">
                   <Loader2 className="w-8 h-8 animate-spin mx-auto text-primary" />
-                  <p className="text-sm text-gray-500">QR код үүсгэж байна...</p>
+                  <p className="text-sm text-muted-foreground">QR код үүсгэж байна...</p>
                 </div>
               ) : qpayError ? (
                 <div className="space-y-3">
-                  <div className="bg-red-50 border border-red-100 rounded-xl p-4 text-center space-y-1">
-                    <p className="text-sm font-semibold text-red-600">Алдаа гарлаа</p>
+                  <div className="bg-red-500/10 border border-red-100 rounded-xl p-4 text-center space-y-1">
+                    <p className="text-sm font-semibold text-red-400">Алдаа гарлаа</p>
                     <p className="text-xs text-red-400">{qpayError}</p>
                   </div>
                   <Button variant="outline" className="w-full"
@@ -218,12 +218,12 @@ export function PaymentModal({ course, onClose }: PaymentModalProps) {
                 </div>
               ) : checkout ? (
                 <div className="space-y-4">
-                  <div className="bg-blue-50 border border-blue-100 rounded-2xl p-5 text-center space-y-3">
-                    <div className="w-14 h-14 bg-blue-100 rounded-full flex items-center justify-center mx-auto">
+                  <div className="bg-mint/10 border border-mint/20 rounded-2xl p-5 text-center space-y-3">
+                    <div className="w-14 h-14 bg-mint/15 rounded-full flex items-center justify-center mx-auto">
                       <span className="text-2xl">📱</span>
                     </div>
-                    <p className="font-semibold text-blue-900">QPay хуудас нээгдлээ</p>
-                    <p className="text-sm text-blue-600">
+                    <p className="font-semibold text-mint">QPay хуудас нээгдлээ</p>
+                    <p className="text-sm text-mint">
                       Шинэ tab-д QPay QR код харагдана.<br />
                       Банкны аппаараа уншуулж төлнө үү.
                     </p>
@@ -239,14 +239,14 @@ export function PaymentModal({ course, onClose }: PaymentModalProps) {
                     QPay хуудас дахин нээх
                   </a>
 
-                  <div className="flex items-center justify-center gap-2 text-sm text-gray-400">
+                  <div className="flex items-center justify-center gap-2 text-sm text-muted-foreground">
                     <Loader2 className="w-4 h-4 animate-spin" />
                     <span>Төлбөр баталгаажихыг хүлээж байна...</span>
                   </div>
 
                   <button
                     onClick={() => { setCheckout(null); qpayCreatingRef.current = false; createCheckout() }}
-                    className="w-full flex items-center justify-center gap-2 text-xs text-gray-400 hover:text-gray-600 py-1"
+                    className="w-full flex items-center justify-center gap-2 text-xs text-muted-foreground hover:text-muted-foreground py-1"
                   >
                     <RefreshCw className="w-3.5 h-3.5" /> Шинэ QR үүсгэх
                   </button>
@@ -261,12 +261,12 @@ export function PaymentModal({ course, onClose }: PaymentModalProps) {
               {bankLoading ? (
                 <div className="text-center py-10 space-y-3">
                   <Loader2 className="w-8 h-8 animate-spin mx-auto text-primary" />
-                  <p className="text-sm text-gray-500">Нэхэмжлэл үүсгэж байна...</p>
+                  <p className="text-sm text-muted-foreground">Нэхэмжлэл үүсгэж байна...</p>
                 </div>
               ) : bankError ? (
                 <div className="space-y-3">
-                  <div className="bg-red-50 border border-red-100 rounded-xl p-4 text-center space-y-1">
-                    <p className="text-sm font-semibold text-red-600">Алдаа гарлаа</p>
+                  <div className="bg-red-500/10 border border-red-100 rounded-xl p-4 text-center space-y-1">
+                    <p className="text-sm font-semibold text-red-400">Алдаа гарлаа</p>
                     <p className="text-xs text-red-400">{bankError}</p>
                   </div>
                   <Button variant="outline" className="w-full"
@@ -277,46 +277,46 @@ export function PaymentModal({ course, onClose }: PaymentModalProps) {
               ) : bylInvoice ? (
                 <div className="space-y-4">
                   {/* Reference number */}
-                  <div className="bg-blue-50 border-2 border-blue-200 rounded-2xl p-5 text-center space-y-2">
-                    <p className="text-xs font-semibold text-blue-500 uppercase tracking-wide">Гүйлгээний утга</p>
+                  <div className="bg-mint/10 border-2 border-mint/30 rounded-2xl p-5 text-center space-y-2">
+                    <p className="text-xs font-semibold text-mint uppercase tracking-wide">Гүйлгээний утга</p>
                     <div className="flex items-center justify-center gap-2">
-                      <span className="text-3xl font-black text-blue-900 tracking-widest">{bylInvoice.number}</span>
+                      <span className="text-3xl font-black text-mint tracking-widest">{bylInvoice.number}</span>
                       <button
                         onClick={() => copyRef(bylInvoice.number)}
-                        className="flex items-center gap-1 text-xs text-blue-400 hover:text-blue-600 bg-white border border-blue-200 rounded-lg px-2 py-1 transition-colors"
+                        className="flex items-center gap-1 text-xs text-mint hover:text-mint bg-card border border-mint/30 rounded-lg px-2 py-1 transition-colors"
                       >
                         {copied ? <Check className="w-3.5 h-3.5 text-green-500" /> : <Copy className="w-3.5 h-3.5" />}
                         {copied ? "Хуулагдлаа" : "Хуулах"}
                       </button>
                     </div>
-                    <p className="text-xs text-blue-400">Дээрх утгыг гүйлгээний утганд заавал бичнэ үү</p>
+                    <p className="text-xs text-mint">Дээрх утгыг гүйлгээний утганд заавал бичнэ үү</p>
                   </div>
 
                   <div className="flex justify-between text-sm px-1">
-                    <span className="text-gray-500">Дүн</span>
+                    <span className="text-muted-foreground">Дүн</span>
                     <span className="font-bold">₮{course.price.toLocaleString()}</span>
                   </div>
 
                   {bylInvoice.url && (
                     <a href={bylInvoice.url} target="_blank" rel="noopener noreferrer"
-                      className="flex items-center justify-center gap-2 w-full py-2.5 px-4 rounded-xl border border-gray-200 text-sm font-medium text-gray-700 hover:bg-gray-50 transition-colors">
+                      className="flex items-center justify-center gap-2 w-full py-2.5 px-4 rounded-xl border border-border text-sm font-medium text-grey hover:bg-muted/50 transition-colors">
                       <ExternalLink className="w-4 h-4" />
                       Нэхэмжлэлийн дэлгэрэнгүй харах
                     </a>
                   )}
 
-                  <div className="bg-amber-50 border border-amber-100 rounded-xl p-3 text-xs text-amber-700 text-center leading-relaxed">
+                  <div className="bg-amber-400/10 border border-amber-100 rounded-xl p-3 text-xs text-amber-300 text-center leading-relaxed">
                     Гүйлгээний утганд <strong>{bylInvoice.number}</strong> бичиж банкаар шилжүүлнэ үү.<br />
                     Баталгаажсаны дараа <strong>автоматаар</strong> элсэлт нэмэгдэнэ.
                   </div>
 
-                  <div className="flex items-center justify-center gap-2 text-sm text-gray-400">
+                  <div className="flex items-center justify-center gap-2 text-sm text-muted-foreground">
                     <Loader2 className="w-4 h-4 animate-spin" />
                     <span>Шилжүүлэг хүлээж байна...</span>
                   </div>
 
                   <button onClick={() => { setBylInvoice(null); bankCreatingRef.current = false; createBylInvoice() }}
-                    className="w-full flex items-center justify-center gap-2 text-xs text-gray-400 hover:text-gray-600 py-1">
+                    className="w-full flex items-center justify-center gap-2 text-xs text-muted-foreground hover:text-muted-foreground py-1">
                     <RefreshCw className="w-3.5 h-3.5" /> Шинэ нэхэмжлэл үүсгэх
                   </button>
                 </div>
