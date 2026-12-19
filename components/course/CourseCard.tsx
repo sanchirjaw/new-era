@@ -199,14 +199,14 @@ export function CourseCard({
                 ? "Хугацаа дууссан"
                 : hasExpiry
                   ? `${expiryDate!.toLocaleDateString("mn-MN")} хүртэл${isExpiringSoon ? ` · ${daysLeft} өдөр` : ""}`
-                  : "Насан туршид"}
+                  : "Хандалттай"}
             </div>
           )}
 
           {/* Price row for non-enrolled courses */}
           {!isEnrolled && priceMnt !== undefined && (
             <div className="mt-1 flex items-baseline gap-1.5 flex-wrap">
-              <span className="text-lg font-black text-orange-500">₮{formatPrice(priceMnt)}</span>
+              <span className="text-lg font-black text-mint">₮{formatPrice(priceMnt)}</span>
               {hasDiscount && (
                 <span className="text-sm text-muted-foreground line-through">₮{formatPrice(originalPriceMnt)}</span>
               )}
@@ -222,12 +222,6 @@ export function CourseCard({
               <span className="inline-flex items-center gap-1">
                 <Star className="h-3 w-3 fill-yellow-400 text-yellow-400" />
                 {rating.toFixed(1)}
-              </span>
-            )}
-            {!rating && (
-              <span className="inline-flex items-center gap-1">
-                <Star className="h-3 w-3" />
-                Шинэ
               </span>
             )}
             {typeof studentsCount === 'number' && (
@@ -276,7 +270,7 @@ export function CourseCard({
               <>
                 <Button
                   onClick={() => onBuy?.(id)}
-                  className="col-span-2 bg-blue-600 hover:bg-blue-600/90 sm:col-span-1"
+                  className="col-span-2 bg-mint text-void hover:bg-mint/90 sm:col-span-1"
                   aria-label={`${title} сургалтад элсэх`}
                   data-testid="buy-btn"
                 >

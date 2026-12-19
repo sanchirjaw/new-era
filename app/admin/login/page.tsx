@@ -122,7 +122,7 @@ export default function AdminLogin() {
         </Card>
 
         <div className="text-center mt-6">
-          <p className="text-sm text-gray-600">© 2025 New Era. Бүх эрх хуулиар хамгаалагдсан.</p>
+          <p className="text-sm text-gray-600">© 2026 NeraV2 AI Studio</p>
         </div>
       </div>
     </div>

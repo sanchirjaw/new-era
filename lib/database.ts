@@ -409,7 +409,7 @@ export class Database {
     if (!settings) {
       // Return default settings if none exist
       return {
-        siteName: "New Era Platform",
+        siteName: "NeraV2 AI Studio",
         siteDescription: "Online Learning Platform",
         siteUrl: "http://localhost:3000",
         contactEmail: "contact@newera.com",

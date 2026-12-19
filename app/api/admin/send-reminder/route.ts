@@ -24,29 +24,29 @@ export async function POST(request: NextRequest) {
       if (!user || !user.email) continue
 
       await resend.emails.send({
-        from: "NewEra <noreply@edunewera.mn>",
+        from: "NeraV2 AI Studio <noreply@edunewera.mn>",
         to: user.email,
-        subject: "NewEra сургалтад элсэх цаг болжээ 🎓",
+        subject: "NeraV2 AI сургалтад элсэх цаг болжээ 🎓",
         html: `
           <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px;">
             <div style="text-align: center; margin-bottom: 30px;">
-              <h1 style="color: #16a34a; font-size: 28px; margin: 0;">NewEra</h1>
-              <p style="color: #6b7280; margin: 5px 0 0;">Онлайн сургалтын платформ</p>
+              <h1 style="color: #16a34a; font-size: 28px; margin: 0;">NeraV2 AI Studio</h1>
+              <p style="color: #6b7280; margin: 5px 0 0;">Монгол хэл дээрх AI сургалт</p>
             </div>
 
             <h2 style="color: #111827; font-size: 22px;">Сайн байна уу, ${user.name}!</h2>
 
             <p style="color: #374151; line-height: 1.6;">
-              Та NewEra платформд бүртгэлтэй боловч одоог хүртэл сургалтад элсээгүй байна.
+              Та NeraV2 AI Studio-д бүртгэлтэй боловч одоог хүртэл сургалтад элсээгүй байна.
               Манай сургалтуудаас суралцаж, мэдлэгээ өргөжүүлэх боломж танийг хүлээж байна.
             </p>
 
             <div style="background: #f0fdf4; border-left: 4px solid #16a34a; padding: 16px; border-radius: 8px; margin: 24px 0;">
-              <p style="color: #15803d; font-weight: bold; margin: 0 0 8px;">✨ Яагаад NewEra-г сонгох вэ?</p>
+              <p style="color: #15803d; font-weight: bold; margin: 0 0 8px;">✨ Яагаад NeraV2-г сонгох вэ?</p>
               <ul style="color: #374151; margin: 0; padding-left: 20px; line-height: 1.8;">
-                <li>Мэргэжлийн багш нарын хичээлүүд</li>
-                <li>Хэзээ ч, хаанаас ч үзэх боломж</li>
-                <li>Практик дасгал, даалгаврууд</li>
+                <li>Монгол хэлээр, алхам алхмаар</li>
+                <li>Хаанаас ч, хэзээ ч үзэх боломжтой</li>
+                <li>Бэлэн видео хичээлүүд — элсээд шууд эхэлнэ</li>
               </ul>
             </div>
 
@@ -58,7 +58,7 @@ export async function POST(request: NextRequest) {
             </div>
 
             <p style="color: #6b7280; font-size: 14px; text-align: center; margin-top: 32px; border-top: 1px solid #e5e7eb; padding-top: 16px;">
-              NewEra • edunewera.mn<br/>
+              NeraV2 AI Studio • edunewera.mn<br/>
               Та энэ имэйлийг хүлээн авахыг хүсэхгүй байгаа бол хэрэглэгчийн тохиргооноос гарч болно.
             </p>
           </div>

@@ -1,43 +1,62 @@
 import type React from "react"
-import type { Metadata } from "next"
-import { Outfit, DM_Sans, Space_Mono } from "next/font/google"
+import type { Metadata, Viewport } from "next"
+import localFont from "next/font/local"
 import "./globals.css"
 import { Providers } from "@/components/providers"
 import { InAppBrowserDetector } from "@/components/in-app-browser-detector"
+import { SITE } from "@/lib/site"
 
-const outfit = Outfit({
-  subsets: ["latin"],
+const inter = localFont({
+  src: [
+    { path: "./fonts/Inter-Regular.woff2", weight: "400", style: "normal" },
+    { path: "./fonts/Inter-Medium.woff2", weight: "500", style: "normal" },
+    { path: "./fonts/Inter-SemiBold.woff2", weight: "600", style: "normal" },
+    { path: "./fonts/Inter-Bold.woff2", weight: "700", style: "normal" },
+  ],
+  variable: "--font-inter",
   display: "swap",
-  variable: "--font-outfit",
-  weight: ["400", "500", "600", "700", "800", "900"],
 })
 
-const dmSans = DM_Sans({
-  subsets: ["latin"],
+const interDisplay = localFont({
+  src: [
+    { path: "./fonts/InterDisplay-SemiBold.woff2", weight: "600", style: "normal" },
+    { path: "./fonts/InterDisplay-Bold.woff2", weight: "700", style: "normal" },
+    { path: "./fonts/InterDisplay-Black.woff2", weight: "800", style: "normal" },
+    { path: "./fonts/InterDisplay-Black.woff2", weight: "900", style: "normal" },
+  ],
+  variable: "--font-inter-display",
   display: "swap",
-  variable: "--font-dm-sans",
-  weight: ["400", "500", "600", "700"],
-})
-
-const spaceMono = Space_Mono({
-  subsets: ["latin"],
-  display: "swap",
-  variable: "--font-space-mono",
-  weight: ["400", "700"],
 })
 
 export const metadata: Metadata = {
-  title: "New Era - Online Learning Platform",
-  description: "Чанартай хичээллүүд. Хэзээ ч, хаанаас ч.",
-  generator: "New Era Platform",
-  icons: {
-    icon: "https://res.cloudinary.com/de6mcfkn5/image/upload/c_fill,w_32,h_32,r_max/v1756118989/535747480_1039722544773037_8538637132933638763_n_w4eofz.jpg",
-    shortcut: "https://res.cloudinary.com/de6mcfkn5/image/upload/c_fill,w_32,h_32,r_max/v1756118989/535747480_1039722544773037_8538637132933638763_n_w4eofz.jpg",
-    apple: "https://res.cloudinary.com/de6mcfkn5/image/upload/c_fill,w_180,h_180,r_max/v1756118989/535747480_1039722544773037_8538637132933638763_n_w4eofz.jpg",
+  metadataBase: new URL(SITE.url),
+  title: {
+    default: SITE.title,
+    template: `%s · ${SITE.fullName}`,
+  },
+  description: SITE.description,
+  applicationName: SITE.fullName,
+  openGraph: {
+    type: "website",
+    locale: "mn_MN",
+    url: SITE.url,
+    siteName: SITE.fullName,
+    title: SITE.title,
+    description: SITE.description,
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: SITE.title,
+    description: SITE.description,
   },
 }
 
-export default async function RootLayout({
+export const viewport: Viewport = {
+  themeColor: "#0A0B0D",
+  colorScheme: "dark",
+}
+
+export default function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode
@@ -45,16 +64,9 @@ export default async function RootLayout({
   return (
     <html
       lang="mn"
-      className={`${outfit.variable} ${dmSans.variable} ${spaceMono.variable} antialiased`}
+      className={`dark ${inter.variable} ${interDisplay.variable} antialiased`}
       suppressHydrationWarning
     >
-      <head>
-        <script
-          dangerouslySetInnerHTML={{
-            __html: `(function(){try{var t=localStorage.getItem('theme');if(t==='dark'){document.documentElement.classList.add('dark')}else{document.documentElement.classList.remove('dark')}}catch(e){}})()`,
-          }}
-        />
-      </head>
       <body className="font-sans bg-background text-foreground">
         <Providers>
           <InAppBrowserDetector />

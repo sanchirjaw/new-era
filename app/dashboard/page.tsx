@@ -188,8 +188,6 @@ export default function DashboardPage() {
                   title={course.title}
                   description={course.description}
                   thumbnailUrl={course.thumbnailUrl}
-                  rating={course.rating}
-                  studentsCount={course.enrolledCount}
                   isEnrolled={true}
                   expiresAt={course.expiresAt}
                   progressPct={course.progress || 0}
@@ -205,7 +203,7 @@ export default function DashboardPage() {
                 <BookOpen className="w-16 h-16 text-muted-foreground mx-auto mb-4" />
                 <h3 className="text-lg font-semibold text-foreground mb-2">Одоогоор элссэн хичээл байхгүй</h3>
                 <p className="text-muted-foreground mb-4">Хичээлд элсэж суралцахын аялалаа эхлүүлнэ үү.</p>
-                <Button asChild className="bg-[#5B7FFF] hover:bg-[#4A6FE7]">
+                <Button asChild className="bg-mint text-void hover:bg-mint/90">
                   <Link href="/courses">Боломжтой хичээлүүдийг үзэх</Link>
                 </Button>
               </CardContent>
